@@ -9,7 +9,7 @@ import { createHttpHandler, routePaths } from './routes.js'
 
 export interface HostRouteServices {
   webServer: Pick<Context['webServer'], 'getOrigin' | 'register'>
-  connection: Pick<Context['connection'], 'requestRejection'>
+  connection: Pick<Context['connection'], 'admit'>
 }
 
 function reject(res: ServerResponse, status: 401 | 403 | 503): void {
@@ -22,14 +22,24 @@ function reject(res: ServerResponse, status: 401 | 403 | 503): void {
   res.end(body)
 }
 
+export function injectHostRoutes(ctx: Context, app: NotebookApplication): void {
+  // Cordis checks the caller's injections when admit() reads the nested authentication service.
+  ctx.inject(['webServer', 'connection', 'connection.authentication'], injected => registerHostRoutes(injected, app))
+}
+
 /** Raw WebServer routes need the host's trust and authentication check explicitly. */
 export function registerHostRoutes(services: HostRouteServices, app: NotebookApplication): () => void {
   const delegate = createHttpHandler({ app, getOrigin: () => services.webServer.getOrigin() })
   const handler: ReturnType<typeof createHttpHandler> = async (req, res) => {
-    let status: 401 | 403 | undefined
-    try { status = services.connection.requestRejection(req) }
-    catch { reject(res, 503); return }
-    if (status !== undefined) { reject(res, status); return }
+    try {
+      const admission = services.connection.admit(req)
+      if ('rejection' in admission) {
+        const status = admission.rejection
+        reject(res, status === 401 || status === 403 ? status : 503)
+        return
+      }
+      if (!admission.peer) { reject(res, 503); return }
+    } catch { reject(res, 503); return }
     // Keep the plugin's stricter loopback, origin, body and editing checks too.
     await delegate(req, res)
   }

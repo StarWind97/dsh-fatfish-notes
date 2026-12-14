@@ -1,4 +1,5 @@
-import type { SessionController, SessionWireEvent } from '@deepseek-ai/dsh-api-session-controller'
+import type { ModelCatalogSelection } from '@deepseek-ai/dsh-api-settings-controller/types'
+import type { SessionWireEvent } from '@deepseek-ai/dsh-api-session-controller'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import type { NoteJob, NoteStage } from '../contracts/notes.js'
 import type { NoteModel } from '../notes/enrichment.js'
@@ -12,7 +13,9 @@ import { stageResult, AI_LIMITS } from '../notes/enrichment-plan.js'
 import {translator,type T} from '../domain/localization.js'
 declare module '@deepseek-ai/dsh-llm/types' { interface LlmRequestPurposeMap { 'fatfish-notes-metadata': true } }
 
-export type NoteModelController = NoteConversationController & Partial<Pick<SessionController, 'modelCatalog'>>
+export interface NoteModelServices extends ConversationFileServices {
+  defaultModel?: () => Promise<ModelCatalogSelection | undefined>
+}
 
 export function inspectNoteTurns(events: readonly SessionWireEvent[], requestIds: string[]): { active: string[]; ended: string[] } {
   const wanted = new Set(requestIds), ended = new Set<string>(), current = new Set<string>(), inbox = new Map<string, string[]>()
@@ -35,7 +38,7 @@ export function inspectNoteTurns(events: readonly SessionWireEvent[], requestIds
  * No prompt(), tools, hidden session or current conversation messages are used. */
 export class NoteModelBridge implements NoteModel {
   readonly auxiliary = true
-  constructor(private readonly provider: () => NoteModelController | undefined, private readonly repository: NoteRepository, private readonly services: ConversationFileServices = {}) {}
+  constructor(private readonly provider: () => NoteConversationController | undefined, private readonly repository: NoteRepository, private readonly services: NoteModelServices = {}) {}
   async inspect() { return { active: [] as string[], ended: [] as string[] } }
   private async selection(sessionId: string, signal: AbortSignal) {
     const controller=this.provider(); if (!controller?.follow) fail('ai_unavailable')
@@ -44,8 +47,13 @@ export class NoteModelBridge implements NoteModel {
       const first=await iterator.next();if(first.done||first.value.type!=='snapshot'||first.value.header.id!==sessionId)fail('ai_session')
       const projection=object(first.value.projections.values.modelSelection??{}), chosen=object(projection.next??projection.lastUsed??{})
       if(typeof chosen.provider==='string'&&typeof chosen.model==='string')return {provider:chosen.provider,model:chosen.model}
-      const fallback=(await controller.modelCatalog?.())?.default
-      if(!fallback)fail('ai_unavailable');return {provider:fallback.provider,model:fallback.model}
+      signal.throwIfAborted()
+      let fallback
+      try { fallback = await this.services.defaultModel?.() }
+      catch { signal.throwIfAborted(); fail('ai_unavailable') }
+      signal.throwIfAborted()
+      if (!fallback?.provider || !fallback.model) fail('ai_unavailable')
+      return {provider:fallback.provider,model:fallback.model}
     }finally{stop.abort();await iterator.return?.()}
   }
   async dispatch(job: Pick<NoteJob,'sessionId'>, stage: NoteStage, prompt: string, signal: AbortSignal,t:T=translator('zh')) {

@@ -1,9 +1,9 @@
-import type {ConversationFileServices} from './conversation-files.js'
+import type {NoteConversationController} from './note-conversation.js'
 import { NotesApplication } from './notes.js'
 import {initialHandbook} from '../notes/handbook.js'
 import { GitHubCli } from '../onboarding/cli.js'
 import { PrivateWorkspaceSync, type PrivateWorkspaceSyncOptions } from '../private-workspace/sync.js'
-import type { NoteModelController } from './note-model.js'
+import type { NoteModelServices } from './note-model.js'
 import type { PersonalState } from '../contracts/personal.js'
 import { NotebookError } from '../domain/errors.js'
 import { EditCoordinator,windowRequest } from './edit-coordinator.js'
@@ -12,9 +12,9 @@ import type { WindowTheme } from '../contracts/workspace.js'
 import {WorkspaceBooks} from './workspace-books.js'
 import {SharedAppearance} from './appearance.js'
 import type {WorkspaceRegistry} from '@deepseek-ai/dsh-workspace'
-export interface ApplicationOptions extends ConversationFileServices {
+export interface ApplicationOptions extends NoteModelServices {
   dir: string
-  conversation?: () => NoteModelController | undefined
+  conversation?: () => NoteConversationController | undefined
   workspaces?:()=>Pick<WorkspaceRegistry,'list'>|undefined
   pickFolder?: (signal?:AbortSignal)=>Promise<string|null>
   personal?: Pick<PrivateWorkspaceSyncOptions,'gateway'|'gitRunner'|'remoteForTest'|'batchMs'|'retryMs'|'initialNotes'>

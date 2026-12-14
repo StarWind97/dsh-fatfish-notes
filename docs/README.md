@@ -2,6 +2,8 @@
 
 ## 当前状态
 
+- 2026-12-14 [DSH 0.3.0-rc.1 首轮适配](plans/2026-12-14-dsh-030-implementation.zh.md)已完成。开发候选 **0.13.2-rc.2** 已在 Windows 桌面和 Web 通过无豁免隔离验收，仅声明兼容 DSH 0.3.0-rc.1。尚未发布，旧正式包不适用于新版宿主。
+
 - 2026-11-28 **0.13.1 已正式发布并设为 GitHub Latest。** 发布提交 `518f7ffb4485a84728a4f297cdf76202179e984e`，标签 `v0.13.1`。两个公开入口均已匿名校验为同一枚冻结包。新版提供独立代码显示卡片、窄窗字重折行和空列表操作调整。市场两语详情已更新至本版，正文、配图、安装地址和图解已复核。[GitHub 发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.1) · [验收与发布记录](releases/0.13.1/review.zh.md#发布与市场) · [市场详情](https://awesome-dsh-plugin.com/zh/p/StarWind97/dsh-fatfish-notes/)
 
 - 2026-11-26 **0.13.0 已正式发布。** 0.13.1 发布前已补验市场中英文正文、图解和各四张 0.13.0 配图。更早的工作台、三布局六配色、`Alt+K` 与手册 v6 验收见对应记录。[GitHub 发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.0) · [发布与市场记录](releases/0.13.0/review.zh.md#发布与市场)

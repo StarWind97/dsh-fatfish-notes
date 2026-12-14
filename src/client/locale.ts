@@ -4,4 +4,4 @@ export const NS = 'dsh-fatfish-notes'
 export const clientLanguage = () => resolveLanguage(globalThis.document?.documentElement.lang)
 export const currentTranslator = () => translator(clientLanguage())
 export const translate = translator('zh')
-declare module '@deepseek-ai/dsh-client-ui-slots' { interface LocaleNamespaceMap { 'dsh-fatfish-notes': LocaleKey } }
+declare module '@deepseek-ai/dsh-client-ui-slots/client' { interface LocaleNamespaceMap { 'dsh-fatfish-notes': LocaleKey } }

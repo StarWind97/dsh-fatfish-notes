@@ -15,12 +15,42 @@ import {ApiError} from '../src/client/api.js'
 import {translator} from '../src/domain/localization.js'
 
 const metadata={title:'观测笔记',summary:'保留这次观测的结论和线索。',tags:['观测']}
+test('metadata uses the Host model catalog only for sessions without a selection', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'notes-catalog-'))
+  const repo = new NoteRepository(dir)
+  const f = fixture(), conversation = new NoteConversation(() => f.controller)
+  const abort = new AbortController()
+  const selected = {...request, cut:await conversation.open(request.sessionId,abort.signal)}
+  let calls = 0
+  const controller = {...f.controller, async *follow() {
+    yield {type:'snapshot',header:{id:request.sessionId},projections:{values:{}}}
+  }}
+  const llm = {async prepareCall(options:{provider:string;model:string}) {
+    calls++
+    assert.equal(options.provider,'provider')
+    assert.equal(options.model,'fallback')
+    return {config:{},async *stream(){
+      yield {type:'text-delta',text:JSON.stringify(metadata)}
+      yield {type:'finish',reason:{kind:'stop'}}
+    }}
+  }}
+  const run = (defaultModel:()=>Promise<{provider:string;model:string}|undefined>) =>
+    suggestMetadata(selected,conversation,new NoteModelBridge(()=>controller as never,repo,{llm:()=>llm as never,defaultModel}),abort.signal)
+  try {
+    await assert.rejects(run(async()=>undefined),{code:'ai_unavailable'})
+    await assert.rejects(run(async()=>{throw new Error('catalog unavailable')}),{code:'ai_unavailable'})
+    assert.deepEqual(await run(async()=>({provider:'provider',model:'fallback'})),metadata)
+    await assert.rejects(run(async()=>{abort.abort();return {provider:'provider',model:'fallback'}}),{name:'AbortError'})
+    assert.equal(calls,1)
+  } finally { await rm(dir,{recursive:true,force:true}) }
+})
+
 test('preview generates selected metadata without a note or conversation message; only confirmation saves',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'notes-preview-')),f=fixture(),repo=new NoteRepository(dir),signals=new AbortController()
   const prompts:string[]=[]
   const controller={...f.controller,async *follow(){yield {type:'snapshot',header:{id:request.sessionId},projections:{values:{modelSelection:{next:{provider:'p',model:'m'}}}}}},prompt(){assert.fail('preview must not create chat messages')}}
   const llm={async prepareCall(){return {config:{},async *stream(o:any){prompts.push(o.messages[0].content[0].text);assert.deepEqual(o.tools,[]);yield {type:'text-delta',text:JSON.stringify(metadata)};yield {type:'finish',reason:{kind:'stop'}}}}}}
-  const services={llm:()=>llm as never},conversation=new NoteConversation(()=>f.controller),model=new NoteModelBridge(()=>controller as never,repo,services)
+  const services={llm:()=>llm as never,defaultModel:async()=>assert.fail('session selection takes priority')},conversation=new NoteConversation(()=>f.controller),model=new NoteModelBridge(()=>controller as never,repo,services)
   try{
     const cut=await conversation.open(request.sessionId,signals.signal),selected:CaptureRequest={...request,scope:'selection',messageIds:['m2','m3'],cut}
     assert.deepEqual(await suggestMetadata(selected,conversation,model,signals.signal),metadata)

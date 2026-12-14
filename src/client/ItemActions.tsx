@@ -14,7 +14,7 @@ import {editedNotebookTitle,notebookTitle,sameNamedNotebook} from '../notes/note
 
 type Edit={kind:'rename'|'move'|'trash'|'purge';note:NoteListItem}|{kind:'book-rename'|'book-remove';book:NotebookView}
 /** Shared row actions keep the existing revision, edit-lease and deletion checks. */
-export function useItemActions(controller:NotesController,state:NotesState,t:T,open:(id:string)=>Promise<unknown>,created?:()=>void,readingRoot?:React.RefObject<HTMLElement>){
+export function useItemActions(controller:NotesController,state:NotesState,t:T,open:(id:string)=>Promise<unknown>,created?:()=>void,readingRoot?:React.RefObject<HTMLElement | null>){
   const [edit,setEdit]=useState<Edit|null>(null),[value,setValue]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[confirmed,setConfirmed]=useState(false)
   const [exporting,setExporting]=useState<{note:NoteView;repository:number|undefined;readingElement:HTMLElement|null;allTags:boolean}|null>(null),[exportBook,setExportBook]=useState<string|null>(null),[undo,setUndo]=useState<NoteSelection|null>(null)
   const [downloadStarted,setDownloadStarted]=useState(false)

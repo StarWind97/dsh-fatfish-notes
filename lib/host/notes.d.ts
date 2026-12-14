@@ -1,9 +1,9 @@
 import type { CaptureProgress } from '../contracts/notes.js';
-import type { ConversationFileServices } from './conversation-files.js';
 import type { NoteJobOverview } from '../contracts/notes.js';
 import { NoteTransfers } from './note-transfers.js';
 import { NoteRepository } from '../notes/repository.js';
-import { type NoteModelController } from './note-model.js';
+import { type NoteConversationController } from './note-conversation.js';
+import { type NoteModelServices } from './note-model.js';
 import { NoteEnrichment } from '../notes/enrichment.js';
 import { exportLibrary } from '../notes/export/library.js';
 import { type Language } from '../domain/localization.js';
@@ -44,7 +44,7 @@ export declare class NotesApplication {
         ok: true;
         progress: CaptureProgress | null;
     };
-    constructor(directory: string, provider: () => NoteModelController | undefined, ready?: () => boolean | 'busy', services?: ConversationFileServices);
+    constructor(directory: string, provider: () => NoteConversationController | undefined, ready?: () => boolean | 'busy', services?: NoteModelServices);
     reference(input: unknown, signal?: AbortSignal): Promise<{
         ok: true;
         instruction: string;

@@ -4,7 +4,6 @@ import {suggestMetadata} from './note-suggestion.js'
 import {windowRequest} from './edit-coordinator.js'
 import type {CaptureProgress} from '../contracts/notes.js'
 import {referenceNote,previewReference} from './note-reference.js'
-import type {ConversationFileServices} from './conversation-files.js'
 import type { CaptureSelectionRequest, NoteListOptions, NoteSaveInput, NoteJobOverview, NoteManageRequest } from '../contracts/notes.js'
 import {NoteTransfers} from './note-transfers.js'
 import { NoteRepository } from '../notes/repository.js'
@@ -13,8 +12,8 @@ import { object, text, id, hash, sortedStrings, normalizeContent } from '../note
 import { mediaTypeFor, sourceAttachments } from '../notes/assets.js'
 import { importImage } from '../media/import.js'
 import { normalizeImageAssets } from '../media/images.js'
-import { NoteConversation } from './note-conversation.js'
-import { NoteModelBridge, type NoteModelController } from './note-model.js'
+import { NoteConversation, type NoteConversationController } from './note-conversation.js'
+import { NoteModelBridge, type NoteModelServices } from './note-model.js'
 import { NoteEnrichment } from '../notes/enrichment.js'
 import { validateCaptureRequest } from '../notes/capture.js'
 import { NotebookError } from '../domain/errors.js'
@@ -54,7 +53,7 @@ export class NotesApplication {
   private ticking = false
   private captureProgress=new Map<string,{owner:string;value:CaptureProgress}>()
   progress(input:unknown){const item=this.captureProgress.get(text(object(input).requestId,512));return {ok:true as const,progress:item?.owner===(windowRequest.getStore()?.windowId??'local')?item.value:null}}
-  constructor(directory: string, provider: () => NoteModelController | undefined, private readonly ready: () => boolean|'busy' = () => true,private readonly services:ConversationFileServices={}) {
+  constructor(directory: string, provider: () => NoteConversationController | undefined, private readonly ready: () => boolean|'busy' = () => true,private readonly services:NoteModelServices={}) {
     this.repository = new NoteRepository(directory)
     this.usageReader=new NoteUsageReader(this.repository)
     this.transfers=new NoteTransfers(directory,this.repository)

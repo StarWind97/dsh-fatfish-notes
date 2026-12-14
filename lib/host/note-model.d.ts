@@ -1,4 +1,5 @@
-import type { SessionController, SessionWireEvent } from '@deepseek-ai/dsh-api-session-controller';
+import type { ModelCatalogSelection } from '@deepseek-ai/dsh-api-settings-controller/types';
+import type { SessionWireEvent } from '@deepseek-ai/dsh-api-session-controller';
 import type { NoteJob, NoteStage } from '../contracts/notes.js';
 import type { NoteModel } from '../notes/enrichment.js';
 import type { NoteRepository } from '../notes/repository.js';
@@ -10,7 +11,9 @@ declare module '@deepseek-ai/dsh-llm/types' {
         'fatfish-notes-metadata': true;
     }
 }
-export type NoteModelController = NoteConversationController & Partial<Pick<SessionController, 'modelCatalog'>>;
+export interface NoteModelServices extends ConversationFileServices {
+    defaultModel?: () => Promise<ModelCatalogSelection | undefined>;
+}
 export declare function inspectNoteTurns(events: readonly SessionWireEvent[], requestIds: string[]): {
     active: string[];
     ended: string[];
@@ -22,7 +25,7 @@ export declare class NoteModelBridge implements NoteModel {
     private readonly repository;
     private readonly services;
     readonly auxiliary = true;
-    constructor(provider: () => NoteModelController | undefined, repository: NoteRepository, services?: ConversationFileServices);
+    constructor(provider: () => NoteConversationController | undefined, repository: NoteRepository, services?: NoteModelServices);
     inspect(): Promise<{
         active: string[];
         ended: string[];

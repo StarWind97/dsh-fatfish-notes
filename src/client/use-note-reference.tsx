@@ -1,5 +1,5 @@
 import * as React from 'react'
-import type {PropsRuntime} from '@deepseek-ai/dsh-client-ui-slots'
+import type {PropsRuntime} from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {InputState} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import {Check,LoaderCircle,Paperclip,Image,MessageSquarePlus} from 'lucide-react'
 import type {NotesController} from './notes-controller.js'

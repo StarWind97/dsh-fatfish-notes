@@ -80,9 +80,9 @@ test('M4 host raw save succeeds without a model; task routes retain fences and c
 test('facade close aborts its auxiliary stream without prompting or cancelling the conversation', async () => {
   const dir=await mkdtemp(join(tmpdir(),'notes-ai-drain-')), f=fixture(); let entered!:()=>void, finished=false
   const waiting=new Promise<void>(resolve=>{entered=resolve})
-  const controller={...f.controller,async *follow(...args:Parameters<typeof f.controller.follow>){for await(const snapshot of f.controller.follow(...args))yield {...snapshot,projections:{values:{}}}},modelCatalog:async()=>({default:{provider:'test',model:'test'}}),prompt:()=>assert.fail('must not prompt')} as unknown as SessionController
+  const controller={...f.controller,async *follow(...args:Parameters<typeof f.controller.follow>){for await(const snapshot of f.controller.follow(...args))yield {...snapshot,projections:{values:{}}}},prompt:()=>assert.fail('must not prompt')} as unknown as SessionController
   const llm={async prepareCall(){return {config:{},async *stream({signal:active}:{signal:AbortSignal}){entered();await new Promise<void>((_resolve,reject)=>active.addEventListener('abort',()=>{setTimeout(()=>{finished=true;reject(active.reason)},15)},{once:true}));yield {type:'finish',reason:{kind:'stop'}}}}}}
-  const app=new NotesApplication(dir,()=>controller,()=>true,{llm:()=>llm as never})
+  const app=new NotesApplication(dir,()=>controller,()=>true,{llm:()=>llm as never,defaultModel:async()=>({provider:'test',model:'test'})})
   try {
     const captured=await app.capture({...request,autoMetadata:true}), running=app.job({jobId:captured.enrichmentJobId});void running.catch(()=>{})
     await waiting;await app.close();await running;assert.equal(finished,true)

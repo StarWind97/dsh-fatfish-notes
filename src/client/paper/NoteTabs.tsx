@@ -9,7 +9,7 @@ import {conversationListTabId, noteTabs, type ReadingTab} from './note-tabs.js'
 import {useAppearance, useAppearanceProps} from './appearance.js'
 import {useNoteTabDrag} from './use-note-tab-drag.js'
 
-export function useNoteTabs(controller: NotesController, state: NotesState, root: React.RefObject<HTMLElement>) {
+export function useNoteTabs(controller: NotesController, state: NotesState, root: React.RefObject<HTMLElement | null>) {
   const session = noteTabs(controller)
   const tabs = useSyncExternalStore(session.subscribe, session.getSnapshot)
   const previous = useRef<string | null>(null)

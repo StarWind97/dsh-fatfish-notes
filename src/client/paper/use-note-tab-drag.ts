@@ -16,8 +16,8 @@ interface TabDrag {
 }
 
 export function useNoteTabDrag(
-  root: RefObject<HTMLElement>,
-  overflow: RefObject<HTMLDivElement>,
+  root: RefObject<HTMLElement | null>,
+  overflow: RefObject<HTMLDivElement | null>,
   move: (id: string, target: string | null, side: Destination['side']) => void,
 ) {
   const gesture = useRef<TabDrag | null>(null)

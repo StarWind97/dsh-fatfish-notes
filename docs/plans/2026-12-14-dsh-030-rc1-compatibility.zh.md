@@ -50,7 +50,9 @@
 - **原生上传附件仍有缺口。** [内部装配](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/packages/client/ui-conversation/src/client/apply.ts) 通过主输入栏接收 File，区分路径引用与上传，再创建草稿。[IConversation](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/packages/client/ui-conversation/src/client/service.ts) 未向普通侧栏插件暴露 createDrafts。公开 addAttachments 依赖已登记的 DraftAttachmentId，removeAttachment 也需要该 ID。未找到普通侧栏把笔记、图片或文件字节登记到目标会话的完整公开链路。可见、移除、发送后读取均未实测，继续保留[现有引用](../../src/client/use-note-reference.tsx)。
 - **P2，转存时标清来源。** 本版新增导入 DeepSeek 对话和实验性侧栏对话。可在选择区显示会话标题和选中范围，若宿主提供可靠关系再显示父会话。默认只存当前选择，避免用户误以为分支内容已合并。先核对导入会话历史事件、权限和去重，成本中，风险为漏存或跨会话误收。依据见本页官方发布说明，未实测新会话类型。
 
-## 建议的最小修复范围（待批准）
+## 建议的最小修复范围（已批准）
+
+后续开发与验收见[首轮适配记录](2026-12-14-dsh-030-implementation.zh.md)。本页保留适配前的检查结果。
 
 建议优先面向当前官方 0.3.0-rc.1 做一个修复候选。替代方案是同时维护两套宿主适配，旧包可继续服务原有宿主，但双轨开发会增加认证和 UI 运行时组合。当前没有足够的旧版复测依据，建议先验证新版，另议市场切换与旧版保留方式。
 

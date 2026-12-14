@@ -7,7 +7,7 @@ function readingEdge(pane:HTMLElement){
   return pane.getBoundingClientRect().top+parseFloat(getComputedStyle(pane).paddingTop)+12
 }
 
-export function useOutline({root,body,editing,composing,sourceOpen,writing,session}:{root:RefObject<HTMLElement>;body:string;editing:boolean;composing:boolean;sourceOpen:boolean;writing:RefObject<WritingNavigation>;session:MutableRefObject<OutlineSession>}) {
+export function useOutline({root,body,editing,composing,sourceOpen,writing,session}:{root:RefObject<HTMLElement | null>;body:string;editing:boolean;composing:boolean;sourceOpen:boolean;writing:RefObject<WritingNavigation | null>;session:MutableRefObject<OutlineSession>}) {
   const [open,setOpen]=useState(session.current.open)
   const [manualEmpty,setManualEmpty]=useState(false)
   const [wide,setWide]=useState(session.current.wide??false)

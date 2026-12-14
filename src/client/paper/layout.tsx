@@ -7,7 +7,7 @@ const prefix='dsh-fatfish-notes.private.paper.'
 export function readPreference(key:string){try{return localStorage.getItem(prefix+key)}catch{return null}}
 export function writePreference(key:string,value:string){try{localStorage.setItem(prefix+key,value)}catch{/* The current view still works. */}}
 
-export function usePaperColumns(root:React.RefObject<HTMLDivElement>,surface:PaperSurface) {
+export function usePaperColumns(root:React.RefObject<HTMLDivElement | null>,surface:PaperSurface) {
   const [available,setAvailable]=useState(0),[wide,setWide]=useState(false)
   const [compact,setCompact]=useState(false)
   const [preferences,setPreferences]=useState<Record<PaperSurface,ColumnPreference>>(()=>({embedded:columnPreference(readPreference('columns.embedded')),standalone:columnPreference(readPreference('columns.standalone'))}))

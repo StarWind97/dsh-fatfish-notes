@@ -3,7 +3,7 @@ import { ListTree } from 'lucide-react'
 import type { T } from '../locale.js'
 import type { OutlineHeading } from './outline.js'
 
-export function ChapterOutline({headings,active,onJump,panel,t,busy}:{headings:OutlineHeading[];active:number|null;onJump:(position:number)=>void;panel:React.RefObject<HTMLElement>;t:T;busy:boolean}) {
+export function ChapterOutline({headings,active,onJump,panel,t,busy}:{headings:OutlineHeading[];active:number|null;onJump:(position:number)=>void;panel:React.RefObject<HTMLElement | null>;t:T;busy:boolean}) {
   const list=React.useRef<HTMLDivElement>(null)
   React.useEffect(()=>{
     const container=list.current,item=container?.querySelector<HTMLElement>('[aria-current="location"]')
