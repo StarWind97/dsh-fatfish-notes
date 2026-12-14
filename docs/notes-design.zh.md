@@ -2,6 +2,8 @@
 
 # 肥鱼笔记产品与存储设计
 
+2026-12-14，[0.13.2-rc.3 候选](plans/2026-12-14-sync-counts.zh.md)对缓存未命中的文本对象按数量和字节上限分批读取，删除和分类记录也走批量路径。较大的合法文本单独读取，二进制文件沿用原有处理。列表与笔记本统计仍然独立加载。“全部笔记”的总数在统计成功前或统计失败后隐藏，确认空库显示 0，切库清空原有统计。
+
 2026-12-14，[0.13.2-rc.2 开发候选](plans/2026-12-14-dsh-030-implementation.zh.md)针对 DSH 0.3.0-rc.1。原始 HTTP 路由同时注入 `webServer`、`connection` 和 `connection.authentication`，仅在 `connection.admit(req)` 返回已接纳的 peer 后进入原有本机请求检查。会话元数据建议优先采用当前会话的模型，未选定时才读取 `modelController.catalog()` 的默认值。模型不可用仍可手动填写并原样保存。独立窗口、数据格式、同步和引用方式沿用原设计。
 
 2026-11-18，0.9.1 已发布：按[宿主访问检查规划](plans/2026-11-18-host-access-review.zh.md)，宿主全部原始 HTTP 路由在业务入口前调用官方 `connection.requestRejection`，同时依赖 webServer 和 connection；缺服务时不注册，拒绝/异常均不进入业务。保留原有更严格的 loopback、Host/Origin、Fetch Metadata、正文和编辑身份校验。独立窗口的专属本机 listener 继续采用自身同源防护，不借用 DSH 登录 Cookie；未扩大远程访问支持。接口地址、存储格式和同步方式不变。

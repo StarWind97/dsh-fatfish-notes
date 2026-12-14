@@ -42,7 +42,6 @@ export class NotesController {
     ++this.booksGeneration
     this.listAbort?.abort()
     this.detailAbort?.abort()
-    this.booksReady = false
     this.booksRequest = undefined
     this.clearTimers()
     this.finishPending = false
@@ -65,7 +64,6 @@ export class NotesController {
   private disposed = false
   private listAbort:AbortController|undefined
   private detailAbort:AbortController|undefined
-  private booksReady=false
   private booksGeneration=0
   private booksRequest:Promise<void>|undefined
   private readonly imageImports=new Set<Promise<void>>()
@@ -160,13 +158,13 @@ export class NotesController {
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn) } }
   private emit(patch: Partial<NotesState>) { if (this.disposed) return; this.state = { ...this.state, ...patch }; this.listeners.forEach(fn => fn()) }
   private refreshBooks(force:boolean):Promise<void>{
-    if(!force&&this.booksReady)return Promise.resolve()
+    if(!force&&this.state.booksReady)return Promise.resolve()
     if(this.booksRequest&&!force)return this.booksRequest
     const generation=++this.booksGeneration
     const request=this.call('/notes/notebooks',undefined).then(books=>{
       if(generation!==this.booksGeneration)return
-      this.booksReady=true;this.emit({notebooks:books.notebooks})
-    }).catch(()=>{if(generation===this.booksGeneration){this.booksReady=false;this.emit({listError:true})}}).finally(()=>{if(this.booksRequest===request)this.booksRequest=undefined})
+      this.emit({notebooks:books.notebooks,booksReady:true})
+    }).catch(()=>{if(generation===this.booksGeneration){this.emit({booksReady:false,listError:true})}}).finally(()=>{if(this.booksRequest===request)this.booksRequest=undefined})
     this.booksRequest=request;return request
   }
   async refresh(reset = true, includeSelected = false, refreshBooks = true) {

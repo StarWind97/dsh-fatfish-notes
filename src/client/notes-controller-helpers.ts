@@ -23,6 +23,7 @@ export interface NotesState {
   cursor: string | null
   filter: NoteListOptions
   notebooks: NotebookView[]
+  booksReady: boolean
   loadingList: boolean
   listError: boolean
   loadingNote: boolean
@@ -58,6 +59,7 @@ export function emptyNotesState(): NotesState {
     cursor: null,
     filter: {},
     notebooks: [],
+    booksReady: false,
     loadingList: false,
     listError: false,
     loadingNote: false,
