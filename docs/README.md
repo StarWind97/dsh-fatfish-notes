@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-- 2026-12-14 [0.13.2 发布包](releases/0.13.2/review.zh.md)已冻结。声明 `>=0.3.0-rc.1 <0.4.0-0`，从 RC1 起覆盖 0.3.x 后续预发布及正式版。实测为 DSH 0.3.0-rc.2 Windows 桌面和 Web。已通过发布复核。[发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.2)
+- 2026-12-14 **0.13.2 已正式发布并设为 GitHub Latest。** 发布提交 `d7a241452e9c64c0bb6906ca647ec8e5c33e79c9`，标签 `v0.13.2`。声明 `>=0.3.0-rc.1 <0.4.0-0`，从 RC1 起覆盖 0.3.x 后续预发布及正式版。实测为 DSH 0.3.0-rc.2 Windows 桌面和 Web。指定版本与 Latest 均已匿名下载并校验。市场安装命令沿用 Latest，两语详情正文待重建。[发布与市场记录](releases/0.13.2/review.zh.md#发布与市场) · [发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.2)
 
 - 2026-12-14 [DSH 0.3.0-rc.2 实装与 0.3.0 系列兼容](plans/2026-12-14-dsh-030-rc2.zh.md)已完成。开发候选 **0.13.2-rc.4** 声明 `>=0.3.0-rc.1 <0.3.1-0`，本轮实测 RC2 Windows 桌面和 Web。八处隔离安装无豁免，457 项回归通过，尚未发布。
 
@@ -29,7 +29,7 @@
 
 ### 进行中的任务
 
-[0.13.2 正式包准备](plans/2026-12-14-release-0132.zh.md)已完成发布复核，进入公开和市场验证。[验收记录](releases/0.13.2/review.zh.md)
+[0.13.2 市场补验](releases/0.13.2/review.zh.md#发布与市场)待上游重建后检查两语正文、兼容范围和验收链接。2026-12-14 23:07 仍展示 0.13.1，安装命令对应的 Latest 已验证为 0.13.2。
 
 按[多智能体与多会话协作约定](../AGENTS.md#多智能体与多会话协作)维护此处。根据工作区差异、`git worktree list` 和专项记录核对实际进度。
 

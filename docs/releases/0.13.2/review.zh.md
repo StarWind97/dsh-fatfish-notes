@@ -6,7 +6,7 @@
 
 2026-12-14 在本地分支 `codex/release-0132` 准备，基线 `db82c67755206e358c8d84cadc3e0de99aee1ff1`。准备时的上一公开版为 [0.13.1](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.1)。[0.13.2 发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.2) · [最新发布和市场记录](https://github.com/StarWind97/dsh-fatfish-notes/blob/main/docs/releases/0.13.2/review.zh.md)
 
-- 冻结包位于主目录和任务工作树各自的 `dist/release-0.13.2-lf/`。固定名称 `dsh-fatfish-notes.tgz`，校验文件同名加 `.sha256`，带版本名副本为 `dsh-fatfish-notes-0.13.2.tgz`。两份归档完全一致，共 18,311,383 字节、279 个文件。SHA-256 为 `f6bc0d5254987e6be96be185b00470ee7dd260f392c088327eef890ea045df3e`。留存证据均在本任务工作树 `output/playwright/release-0132/`，下文按相对路径标注。
+- 冻结包归档于主目录的 `dist/release-0.13.2-lf/`。固定名称 `dsh-fatfish-notes.tgz`，校验文件同名加 `.sha256`，带版本名副本为 `dsh-fatfish-notes-0.13.2.tgz`。两份归档完全一致，共 18,311,383 字节、279 个文件。SHA-256 为 `f6bc0d5254987e6be96be185b00470ee7dd260f392c088327eef890ea045df3e`。发布前验收证据已逐文件校验并归档到主目录的 `output/playwright/release-0132/`，下文按相对路径标注。
 - 从上一开发包 0.13.2-rc.4（`94b8cf36ebcd9825fde20ff1d78bf7e04ff59c1383b38654b4c840972fe22f4d`）到初包，只有 `package.json`、`README.md`、`README.en.md`、`lib/client.js`、`lib/standalone.js` 五项改变。两个 JS 仅代码高亮 worker 的构建路径注释不同。版本、兼容范围和文档更新，运行逻辑与 RC4 相同。
 - 初包保留在 `dist/release-0.13.2/`，18,311,450 字节，SHA-256 为 `53a24a89d5f8d31d840749beb65f4385ac955aed072f52083fd01f909d5c22e0`。Windows 自动转为 CRLF，首次升级测试发现手册附件哈希变化。冻结包采用 LF，所有手册文件与公开版相同。两包无增删，逐项断言以下 41 个成员仅有 CRLF 转 LF 的变化。复核时保留此工作树的原字节，直接校验冻结包，不用默认 Windows 检出重新打包替换。
 
@@ -117,9 +117,18 @@ RC2 Web 1540 × 960，独立窗口 1280 × 860。演示资料首批返回 60 条
 
 - `npm run test:sidebar` 单独在联网隔离 Web 通过，实际侧栏分别为 611 × 882、343 × 822、343 × 582，限定笔记本查询得到 31 条结果。证据见 `sidebar.log` 与 `output/playwright/search-sidebar/run-Cmvm7a/`。
 - 附加桌面复核首次连接本机渲染器返回 502，独立启动测试进程并为本机回环地址设置进程内 NO_PROXY 后通过。22:37:48 桌面端同步至空闲且无待同步内容，确认双向测试笔记回收修订 `922cd0e4919931c8220672f455bfec741d94e02ea55a64f4ad5d7307d4227f24` 和性能笔记回收修订 `f34ebad844149894787a84055b1e14d49ce2a7c4af192be9918da257a11201db`。见 `confirm-second.log`。 最后检查未发现遗留的自动化宿主或写锁，四套资料无任何版本豁免，`verified-final.log` 再次确认冻结包与实装内容相同。
-- 尚未验证未来 0.3.x 的实际运行、macOS、两台物理设备长期使用、真实外部模型生成、市场自动分发和原生输入框附件全链路。保留原有数据、权限与操作。升级后出现新的接口变动时先排查鉴权、会话和扩展入口，再决定适配或收窄范围。
+- 尚未验证未来 0.3.x 的实际运行、macOS、两台物理设备长期使用、真实外部模型生成、宿主内市场自动升级和原生输入框附件全链路。保留原有数据、权限与操作。升级后出现新的接口变动时先排查鉴权、会话和扩展入口，再决定适配或收窄范围。
 - 主目录 [Open-Fatfish-Notes.cmd](../../../scripts/Open-Fatfish-Notes.cmd) 对应本机 `D:\DSH-Workspace\dsh-github-notebook\scripts\Open-Fatfish-Notes.cmd`。从主目录启动，使用 `.dsh-home/pure-001/release12-desktop` 的 0.13.2 与独立 shell，不使用日常资料。第一阶段在独立分支完成，待复核阶段未更改远端。
 
 ## 发布前复核
 
 2026-12-14 用户确认复核通过后发布。重新审阅从 0.13.1 至 0.13.2 的鉴权、模型回退、Git 文本分批与界面变更。核对冻结提交和归档、279 个成员对应的 Git 对象（文本允许检出换行差异）、历史手册字节、锁文件、17 项宿主 peer 和原始双语记录。重跑宿主访问、依赖边界、模型建议、批量读取、计数及本地化共 25 项通过。完整安装比对再次通过，保留已验收的原始包。GitHub、npm latest / next、两个 Windows 更新源及本机 CLI 仍为 DSH 0.3.0-rc.2。发布说明 6 处相对链接已转换为固定版本的绝对链接。
+
+## 发布与市场
+
+2026-12-14 23:05:52（北京时间）[0.13.2](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.2) 正式公开并设为 GitHub Latest。标签 `v0.13.2` 对应提交 `d7a241452e9c64c0bb6906ca647ec8e5c33e79c9`。从冻结提交到发布提交只补充了文档。草稿附件只含固定名安装包和校验文件，GitHub 两项摘要与本机一致，发布后确认非预发布、非草稿。
+
+- 23:11 分别从[版本入口](https://github.com/StarWind97/dsh-fatfish-notes/releases/download/v0.13.2/dsh-fatfish-notes.tgz)和[最新版入口](https://github.com/StarWind97/dsh-fatfish-notes/releases/latest/download/dsh-fatfish-notes.tgz)匿名完整下载。首次限时请求传输未完成，换用允许较长传输的独立请求后，两份包均与冻结包逐字节一致。18,311,383 字节，279 个普通文件，清单版本 0.13.2，范围 `>=0.3.0-rc.1 <0.4.0-0`。两份 89 字节的 [SHA-256 校验文件](https://github.com/StarWind97/dsh-fatfish-notes/releases/download/v0.13.2/dsh-fatfish-notes.tgz.sha256)也完全一致。
+- 匿名 Chrome 访问主分支两份 README，均显示新版本和范围，各 5 张截图可加载。实访[中文市场](https://awesome-dsh-plugin.com/zh/p/StarWind97/dsh-fatfish-notes/)和[英文市场](https://awesome-dsh-plugin.com/p/StarWind97/dsh-fatfish-notes/)，两页 HTTP 200，各 5 张对应语种图片加载成功。首次部分页面跳转超时，调整等待后从详情页点击两语共 6 个图解链接，全部返回 HTTP 200，标题和 4 个章节锚点核对通过。
+- [条目](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/StarWind97__dsh-fatfish-notes.yml)沿用固定安装链接，分类、描述、图标和配图清单无变更，未提 PR。[市场目录](https://awesome-dsh-plugin.com/plugins.json)的安装命令使用已实测的 Latest，未固定插件版本。23:07 详情正文和验收链接仍为 0.13.1。[最近一次重建](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/49199393196)早于本次发布。[上游定时构建](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/.github/workflows/build-site.yml)计划在每天 UTC 02:23 触发，实际完成时间由上游决定。仍需在重建后检查中英文正文、版本和验收链接。宿主内市场自动升级未实测。
+- 发布证据位于本机主目录 `output/playwright/release-0132-publication/`，含 `github-published.json`、`public-verified.json`、`market-catalog.json`、`pages-*.json` 与 `guides-retry.json`。
