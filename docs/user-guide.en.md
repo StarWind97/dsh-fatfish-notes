@@ -1,6 +1,6 @@
 # Fatfish Notes illustrated guide
 
-[简体中文](user-guide.zh.md) · Applies to **0.13.1** ([Release notes](releases/0.13.1/release-notes.md))
+[简体中文](user-guide.zh.md) · Applies to **0.13.2** ([Release notes](releases/0.13.2/release-notes.md))
 
 Fatfish Notes follows the language selected in DSH. Use **Settings → General → Language** in DSH to switch between English and Simplified Chinese. Your own notes and saved conversation text keep their original language.
 
@@ -74,4 +74,4 @@ Click **Export** in a note. Choose Markdown for editable text, PDF for paginated
 
 For other operations including separate windows, keyboard navigation, data recovery and file handling, see the [detailed reference](user-guide-reference.en.md).
 
-Applies to **0.13.1**. [Release notes](releases/0.13.1/release-notes.md).
+Applies to **0.13.2**. [Release notes](releases/0.13.2/release-notes.md).

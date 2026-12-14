@@ -1,6 +1,6 @@
 # 肥鱼笔记使用说明
 
-[English](user-guide.en.md) · 适用 **0.13.1**（[版本说明](releases/0.13.1/release-notes.md)）
+[English](user-guide.en.md) · 适用 **0.13.2**（[版本说明](releases/0.13.2/release-notes.md)）
 
 肥鱼笔记跟随 DSH 的界面语言。可以在 DSH「设置 → 通用设置 → 语言」切换简体中文和英文。笔记和会话原文采用其原有语言。
 
@@ -99,4 +99,4 @@
 
 [图片与附件](user-guide-reference.zh.md#图片正文文件与补充附件) · [导入与整库导出](user-guide-reference.zh.md#导入整库导出与附件) · [笔记本管理](user-guide-reference.zh.md#笔记本管理) · [标签管理](user-guide-reference.zh.md#标签管理) · [回收站](user-guide-reference.zh.md#多选和清空回收站) · [会话侧栏设置](user-guide-reference.zh.md#工作区笔记本设置与取消操作)
 
-适用 **0.13.1**。见 [详细操作参考](user-guide-reference.zh.md) 和 [版本说明](releases/0.13.1/release-notes.md)。使用 0.13.0 时，可查看 [0.13.0 使用说明](https://github.com/StarWind97/dsh-fatfish-notes/blob/v0.13.0/docs/user-guide.zh.md)。
+适用 **0.13.2**。见 [详细操作参考](user-guide-reference.zh.md) 和 [版本说明](releases/0.13.2/release-notes.md)。使用 0.13.1 时，可查看 [0.13.1 使用说明](https://github.com/StarWind97/dsh-fatfish-notes/blob/v0.13.1/docs/user-guide.zh.md)。

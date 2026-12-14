@@ -11,9 +11,9 @@
 
 把值得留下的会话整理成自己的笔记，在会话旁阅读、修改和复用。笔记保存在本机，通过自己的 GitHub 私有仓库同步。
 
-> 开发候选 **0.13.2-rc.4** 声明支持 DSH `>=0.3.0-rc.1 <0.3.1-0`，尚未发布。下方正式版下载不适用于该系列。见[实测范围](docs/plans/2026-12-14-dsh-030-rc2.zh.md)。
+> **0.13.2** 适用于 DSH `>=0.3.0-rc.1 <0.4.0-0`，包括后续 0.3.x 预发布版。本版实测 Windows 桌面和 Web 的 DSH 0.3.0-rc.2。见[版本说明](docs/releases/0.13.2/release-notes.md)和[验证记录](docs/releases/0.13.2/review.zh.md)。
 >
-> 肥鱼笔记 **0.13.1** 声明支持 DSH `>=0.2.2-rc.3 <0.2.3-0`。见[版本说明](docs/releases/0.13.1/release-notes.md)和[验证记录](docs/releases/0.13.1/review.zh.md)。
+> 使用 DSH `>=0.2.2-rc.3 <0.2.3-0` 时，请选择[肥鱼笔记 0.13.1](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.1)。
 
 ![新版阅读工作台，展示主色 + 新建、全部/收藏/最近分段、3px 选中竖条、胶囊标签与阅读标签栏](https://raw.githubusercontent.com/StarWind97/dsh-fatfish-notes/main/assets/screenshots/0.13.0/zh/01-image.png)
 
@@ -36,7 +36,7 @@
 
 ## 安装与升级
 
-下载[最新正式安装包 `dsh-fatfish-notes.tgz`](https://github.com/StarWind97/dsh-fatfish-notes/releases/latest/download/dsh-fatfish-notes.tgz)。指定版本与校验文件见 [0.13.1 发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.1)；如需回退上一公开版，见 [0.13.0 发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.0)。新版资料需由相应版本的插件读写。
+下载[最新正式安装包 `dsh-fatfish-notes.tgz`](https://github.com/StarWind97/dsh-fatfish-notes/releases/latest/download/dsh-fatfish-notes.tgz)。指定版本与 SHA-256 校验文件见 [0.13.2 发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.2)。
 
 取得与宿主匹配的插件包后，先打开一次 DSH 完成初始化，再完全退出 DSH。在终端执行，替换为实际文件路径：
 
@@ -46,7 +46,7 @@ dsh plugin --profile desktop add "D:\Downloads\dsh-fatfish-notes.tgz"
 
 重新打开 DSH，在左侧进入「肥鱼笔记」。Web 使用者将 `desktop` 换成自己的 profile 名称。若找不到 `dsh`，使用 DSH 安装目录下 `resources\runtime\cli\bin\dsh.cmd` 的完整路径。
 
-0.10.0–0.13.0 用户可以在现有 DSH 资料中直接安装 0.13.1，重启后沿用原私库、笔记与已有手册修订，旧版已退役的布局和配色（含待同步队列）会自动平滑迁移。升级前完成同步，关闭独立窗口及 DSH，备份本机笔记资料夹和 `DSH_HOME/fatfish-notes`。**从 0.8.0 升级时，同一私库各端须一起升级宿主与插件。** v3/v4 资料需要新版插件，回退需要配套宿主及升级前备份。旧模板和已编辑的手册继续作为笔记保留。
+0.10.0–0.13.1 用户可以在现有 DSH 资料中直接安装 0.13.2，重启后沿用原私库、笔记与已有手册修订，旧版已退役的布局和配色（含待同步队列）会自动平滑迁移。升级前尽量完成同步，关闭独立窗口及 DSH，备份本机笔记资料夹和 `DSH_HOME/fatfish-notes`。若旧插件已无法启动，也请保留原资料，无需重置笔记库。**从 0.8.0 升级时，同一私库各端须一起升级宿主与插件。** v3/v4 资料需要新版插件，回退需要配套宿主及升级前备份。旧模板和已编辑的手册继续作为笔记保留。
 
 ## 开始使用
 
@@ -68,7 +68,7 @@ dsh plugin --profile desktop add "D:\Downloads\dsh-fatfish-notes.tgz"
 
 ## 使用边界
 
-- 桌面和 Web 的实测范围见 [0.13.1 验证记录](docs/releases/0.13.1/review.zh.md)。
+- 桌面和 Web 的实测范围见 [0.13.2 验证记录](docs/releases/0.13.2/review.zh.md)。
 - 独立窗口使用 Windows 上已安装的 Chrome 或 Edge，依赖 DSH 保持运行。
 - 外观偏好在同一 DSH 内共享。笔记主界面顶栏切换并保存 DSH 明暗，独立窗口的明暗切换只影响本次视图。收藏、置顶和笔记本顺序随私库同步。
 - 引用不会自动发送，也尚未登记到宿主原生附件栏。AI 只在转存时可选生成标题、摘要和标签，正文由用户编辑。
