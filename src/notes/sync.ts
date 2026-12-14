@@ -75,8 +75,8 @@ export class NotesSyncModule {
       for(const path of paths){const cached=cache?.get(snapshot,path,limit);if(cached?.bytes)files.set(path,cached.bytes)}
       // Binary bodies are validated sequentially and retained as immutable Git references.
       const selected=paths.filter(p=>!files.has(p)&&!/^notes\/(assets|attachments)\//.test(p))
-      for(let at=0;at<selected.length;at+=8){
-        const batch=await backend.readBatch(snapshot,new Map(selected.slice(at,at+8).map(p=>[p,limit])),Math.min(512*1024*1024,limit*8),signal)
+      for(let at=0;at<selected.length;at+=1024){
+        const batch=await backend.readTextBatch(snapshot,new Map(selected.slice(at,at+1024).map(p=>[p,limit])),signal)
         for(const [path,bytes]of batch)files.set(path,bytes)
       }
     }
@@ -105,6 +105,7 @@ export class NotesSyncModule {
     this.validateVersion(remoteManifest.version)
     const deleted = deletionIds(remoteManifest.deleted)
     if (deleted.length) objects.deleted = deleted
+    await prefetch(deleted.map(noteId => `notes/deleted/${noteId}.json`), 1024)
     for (const noteId of deleted) {
       const bytes = await read(`notes/deleted/${noteId}.json`, 1024)
       if (readDeletion(JSON.parse(utf8(bytes)) as unknown) !== noteId) fail('note_path')
@@ -121,6 +122,7 @@ export class NotesSyncModule {
     const organizationPaths=[...snapshot.entries.keys()].filter(p=>p.startsWith('notes/organization/')&&snapshot.entries.get(p)?.type!=='tree'&&p!=='notes/organization/manifest.json')
     if(organizationPaths.length>100000)fail('note_limit')
     if(organizationPaths.length||snapshot.entries.has('notes/organization/manifest.json')){
+      await prefetch(organizationPaths,256*1024)
       const rows=[]
       for(const path of organizationPaths){const row=validateOrganization(JSON.parse(utf8(await read(path,256*1024))));if(path!=='notes/'+organizationPath(row))fail('note_path');rows.push(row)}
       validateOrganizationManifest(JSON.parse(utf8(await read('notes/organization/manifest.json',8*1024*1024))),rows,true)

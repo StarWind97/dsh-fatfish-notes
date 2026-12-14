@@ -187,14 +187,62 @@ export class GitBackend {
     if (!result.bytes || result.bytes.length !== size) throw new NotebookError('note_corrupt', '同步对象字节读取不完整')
     return result.bytes
   }
-  /** One bounded Git process for immutable objects, including binary attachments. */
-  async readBatch(snapshot: GitSnapshot, requests: ReadonlyMap<string, number>, limit: number, signal?: AbortSignal): Promise<Map<string, Buffer>> {
-    const rows = [...requests].map(([path, max]) => {
+  private batchRows(snapshot: GitSnapshot, requests: ReadonlyMap<string, number>) {
+    return [...requests].map(([path, max]) => {
       const entry = snapshot.entries.get(path)
       if (!entry || entry.type !== 'blob' || !['100644','100755'].includes(entry.mode)) throw new NotebookError('unsafe_path','同步对象缺失或不是普通文件')
       if (!Number.isSafeInteger(max) || max < 0 || max > 512 * 1024 * 1024) throw new NotebookError('note_limit','同步对象读取上限无效')
       return {path,max,sha:this.sha(entry.sha)}
     })
+  }
+
+  /** Pack text blobs by their actual sizes. A larger valid blob always travels alone. */
+  async readTextBatch(snapshot: GitSnapshot, requests: ReadonlyMap<string, number>, signal?: AbortSignal): Promise<Map<string, Buffer>> {
+    const countLimit = 128, byteLimit = 16 * 1024 * 1024
+    if (requests.size > 1024) throw new NotebookError('note_limit', '同步对象过多')
+    cancelled(signal)
+    const rows = this.batchRows(snapshot, requests)
+    // Small records are already bounded by their individual limits, even at a full batch.
+    const probe = rows.length > 1 && rows.some(row => row.max * Math.min(rows.length, countLimit) > byteLimit)
+    if (probe) {
+      const result = await this.git(['cat-file', '--batch-check'], signal, {
+        input: rows.map(r => r.sha + '\n').join(''), maxOutputBytes: rows.length * 100,
+      })
+      const lines = result.stdout.split('\n')
+      if (lines.pop() !== '' || lines.length !== rows.length) throw new NotebookError('note_corrupt', '同步对象大小列表不完整')
+      for (const [i, row] of rows.entries()) {
+        const header = /^([a-f0-9]{40,64}) blob (\d+)$/.exec(lines[i]!)
+        const size = Number(header?.[2])
+        if (!header || header[1] !== row.sha || !Number.isSafeInteger(size)) throw new NotebookError('note_corrupt', '同步对象大小无效')
+        if (size > row.max) throw new NotebookError('note_limit', '同步对象超过读取上限')
+        row.max = size
+      }
+    }
+    const files = new Map<string, Buffer>(), group = new Map<string, number>()
+    let total = 0
+    const flush = async () => {
+      cancelled(signal)
+      const batch = await this.readBatch(snapshot, group, total, signal)
+      cancelled(signal)
+      for (const [path, bytes] of batch) {
+        if (probe && bytes.length !== group.get(path)) throw new NotebookError('note_corrupt', '同步对象大小不一致')
+        files.set(path, bytes)
+      }
+      group.clear()
+      total = 0
+    }
+    for (const row of rows) {
+      if (group.size && (group.size >= countLimit || total + row.max > byteLimit)) await flush()
+      group.set(row.path, row.max)
+      total += row.max
+    }
+    if (group.size) await flush()
+    return files
+  }
+
+  /** One bounded Git process for immutable objects, including binary attachments. */
+  async readBatch(snapshot: GitSnapshot, requests: ReadonlyMap<string, number>, limit: number, signal?: AbortSignal): Promise<Map<string, Buffer>> {
+    const rows = this.batchRows(snapshot, requests)
     if (!Number.isSafeInteger(limit) || limit < 0 || limit > 512 * 1024 * 1024) throw new NotebookError('note_limit','同步对象读取上限无效')
     const files = new Map<string,Buffer>()
     if (!rows.length) return files

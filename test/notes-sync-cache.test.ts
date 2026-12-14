@@ -23,7 +23,7 @@ test('remote snapshot reuses only verified unchanged Git objects and invalidates
   const snapshot:GitSnapshot={revision:'a'.repeat(40),treeSha:'b'.repeat(40),entries:new Map([...data].map(([p,b])=>[p,entry(b)]))}
   const backend={directory:join(dir,'git'),target:{key:'private@main',remote:'file:private'},
     async readBytes(s:GitSnapshot,path:string,limit:number){const e=s.entries.get(path);if(!e||e.type!=='blob'||!['100644','100755'].includes(e.mode))throw Error('invalid Git entry');const bytes=data.get(path)!;assert.ok(bytes.length<=limit);reads.push(path);return Buffer.from(bytes)},
-    async readBatch(s:GitSnapshot,paths:Map<string,number>){const result=new Map<string,Buffer>();for(const [p,max]of paths)result.set(p,await this.readBytes(s,p,max));return result}
+    async readTextBatch(s:GitSnapshot,paths:Map<string,number>){const result=new Map<string,Buffer>();for(const [p,max]of paths)result.set(p,await this.readBytes(s,p,max));return result}
   }
   const first=await sync.readSnapshot(backend as unknown as GitBackend,snapshot);assert.ok(reads.length>3);reads=[]
   const again=await sync.readSnapshot(backend as unknown as GitBackend,snapshot)

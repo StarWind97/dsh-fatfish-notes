@@ -48,6 +48,9 @@ export declare class GitBackend {
     readFile(snapshot: GitSnapshot, path: string, signal?: AbortSignal): Promise<string>;
     /** Explicit byte path for bounded private objects; text reads keep a separate size limit. */
     readBytes(snapshot: GitSnapshot, path: string, limit: number, signal?: AbortSignal): Promise<Buffer>;
+    private batchRows;
+    /** Pack text blobs by their actual sizes. A larger valid blob always travels alone. */
+    readTextBatch(snapshot: GitSnapshot, requests: ReadonlyMap<string, number>, signal?: AbortSignal): Promise<Map<string, Buffer>>;
     /** One bounded Git process for immutable objects, including binary attachments. */
     readBatch(snapshot: GitSnapshot, requests: ReadonlyMap<string, number>, limit: number, signal?: AbortSignal): Promise<Map<string, Buffer>>;
     commit(snapshot: GitSnapshot, change: ChangeSet, _operationId: string, signal?: AbortSignal): Promise<string>;
