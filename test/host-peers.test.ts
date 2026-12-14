@@ -31,3 +31,21 @@ test('published host peer requirements correspond to contracts consumed by the p
   const unused = Object.keys(manifest.peerDependencies).filter(name => name.startsWith('@deepseek-ai/') && !consumed.has(name))
   assert.deepEqual(unused, [], 'An unused host peer can reject an otherwise compatible installation')
 })
+
+test('DSH host requirements admit the 0.3.0 line from rc.1 and stop before the next prerelease', async () => {
+  const { evaluatePluginCompatibility } = await import('@deepseek-ai/dsh-app-boot')
+  const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+  const peers = Object.entries(manifest.peerDependencies).filter(([name]) => name.startsWith('@deepseek-ai/dsh-'))
+  assert.ok(peers.length > 0)
+  for (const [name, range] of peers) assert.equal(range, manifest.engines.dsh, name)
+  const { engines, ...peersOnly } = manifest
+  assert.equal(engines.dsh, '>=0.3.0-rc.1 <0.3.1-0')
+  for (const candidate of [manifest, peersOnly]) {
+    for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.9', '0.3.0']) {
+      assert.equal(evaluatePluginCompatibility(candidate, {}, version), undefined, version)
+    }
+    for (const version of ['0.2.2-rc.5', '0.3.0-alpha.1', '0.3.1-alpha.1', '0.3.1', '0.4.0']) {
+      assert.ok(evaluatePluginCompatibility(candidate, {}, version), version)
+    }
+  }
+})
