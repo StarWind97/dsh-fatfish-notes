@@ -4,7 +4,7 @@
 
 [实施规划](../../plans/2026-12-14-release-0132.zh.md) · [双语发布说明](release-notes.md) · [发布 SOP](../../release-sop.zh.md)
 
-2026-12-14 在本地分支 `codex/release-0132` 准备，基线 `db82c67755206e358c8d84cadc3e0de99aee1ff1`。公开版仍为 [0.13.1](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.1)。本次不发布。README 中 0.13.2 的标签和 Latest 下载地址面向发布后使用。
+2026-12-14 在本地分支 `codex/release-0132` 准备，基线 `db82c67755206e358c8d84cadc3e0de99aee1ff1`。准备时的上一公开版为 [0.13.1](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.1)。[0.13.2 发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.2) · [最新发布和市场记录](https://github.com/StarWind97/dsh-fatfish-notes/blob/main/docs/releases/0.13.2/review.zh.md)
 
 - 冻结包位于主目录和任务工作树各自的 `dist/release-0.13.2-lf/`。固定名称 `dsh-fatfish-notes.tgz`，校验文件同名加 `.sha256`，带版本名副本为 `dsh-fatfish-notes-0.13.2.tgz`。两份归档完全一致，共 18,311,383 字节、279 个文件。SHA-256 为 `f6bc0d5254987e6be96be185b00470ee7dd260f392c088327eef890ea045df3e`。留存证据均在本任务工作树 `output/playwright/release-0132/`，下文按相对路径标注。
 - 从上一开发包 0.13.2-rc.4（`94b8cf36ebcd9825fde20ff1d78bf7e04ff59c1383b38654b4c840972fe22f4d`）到初包，只有 `package.json`、`README.md`、`README.en.md`、`lib/client.js`、`lib/standalone.js` 五项改变。两个 JS 仅代码高亮 worker 的构建路径注释不同。版本、兼容范围和文档更新，运行逻辑与 RC4 相同。
@@ -118,4 +118,8 @@ RC2 Web 1540 × 960，独立窗口 1280 × 860。演示资料首批返回 60 条
 - `npm run test:sidebar` 单独在联网隔离 Web 通过，实际侧栏分别为 611 × 882、343 × 822、343 × 582，限定笔记本查询得到 31 条结果。证据见 `sidebar.log` 与 `output/playwright/search-sidebar/run-Cmvm7a/`。
 - 附加桌面复核首次连接本机渲染器返回 502，独立启动测试进程并为本机回环地址设置进程内 NO_PROXY 后通过。22:37:48 桌面端同步至空闲且无待同步内容，确认双向测试笔记回收修订 `922cd0e4919931c8220672f455bfec741d94e02ea55a64f4ad5d7307d4227f24` 和性能笔记回收修订 `f34ebad844149894787a84055b1e14d49ce2a7c4af192be9918da257a11201db`。见 `confirm-second.log`。 最后检查未发现遗留的自动化宿主或写锁，四套资料无任何版本豁免，`verified-final.log` 再次确认冻结包与实装内容相同。
 - 尚未验证未来 0.3.x 的实际运行、macOS、两台物理设备长期使用、真实外部模型生成、市场自动分发和原生输入框附件全链路。保留原有数据、权限与操作。升级后出现新的接口变动时先排查鉴权、会话和扩展入口，再决定适配或收窄范围。
-- 主目录 [Open-Fatfish-Notes.cmd](../../../scripts/Open-Fatfish-Notes.cmd) 对应本机 `D:\DSH-Workspace\dsh-github-notebook\scripts\Open-Fatfish-Notes.cmd`。从主目录启动，使用 `.dsh-home/pure-001/release12-desktop` 的 0.13.2 与独立 shell，不使用日常资料。独立分支待复核，未合回、推送、打标签、发布或修改市场。
+- 主目录 [Open-Fatfish-Notes.cmd](../../../scripts/Open-Fatfish-Notes.cmd) 对应本机 `D:\DSH-Workspace\dsh-github-notebook\scripts\Open-Fatfish-Notes.cmd`。从主目录启动，使用 `.dsh-home/pure-001/release12-desktop` 的 0.13.2 与独立 shell，不使用日常资料。第一阶段在独立分支完成，待复核阶段未更改远端。
+
+## 发布前复核
+
+2026-12-14 用户确认复核通过后发布。重新审阅从 0.13.1 至 0.13.2 的鉴权、模型回退、Git 文本分批与界面变更。核对冻结提交和归档、279 个成员对应的 Git 对象（文本允许检出换行差异）、历史手册字节、锁文件、17 项宿主 peer 和原始双语记录。重跑宿主访问、依赖边界、模型建议、批量读取、计数及本地化共 25 项通过。完整安装比对再次通过，保留已验收的原始包。GitHub、npm latest / next、两个 Windows 更新源及本机 CLI 仍为 DSH 0.3.0-rc.2。发布说明 6 处相对链接已转换为固定版本的绝对链接。
