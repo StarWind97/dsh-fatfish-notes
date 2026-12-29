@@ -37,6 +37,12 @@ test('metadata uses the Host model catalog only for sessions without a selection
   const run = (defaultModel:()=>Promise<{provider:string;model:string}|undefined>) =>
     suggestMetadata(selected,conversation,new NoteModelBridge(()=>controller as never,repo,{llm:()=>llm as never,defaultModel}),abort.signal)
   try {
+    for (const missing of [{}, {prepareCall:true}, {async prepareCall(){return {config:{}}}}]) {
+      const model = new NoteModelBridge(()=>controller as never,repo,{
+        llm:()=>missing as never, defaultModel:async()=>({provider:'provider',model:'fallback'}),
+      })
+      await assert.rejects(suggestMetadata(selected,conversation,model,abort.signal),{code:'ai_unavailable'})
+    }
     await assert.rejects(run(async()=>undefined),{code:'ai_unavailable'})
     await assert.rejects(run(async()=>{throw new Error('catalog unavailable')}),{code:'ai_unavailable'})
     assert.deepEqual(await run(async()=>({provider:'provider',model:'fallback'})),metadata)

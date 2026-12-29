@@ -11,6 +11,8 @@
 
 Keep useful conversations as Markdown notes. Read, edit and reference them beside your chats, with local storage and sync through your own private GitHub repository.
 
+> **Development candidate 0.13.3-rc.3 (unreleased).** Declares DSH `>=0.3.0-rc.1 <1.0.0-0`, including later 0.x prereleases. Future versions remain untested. [Compatibility and verification scope](docs/plans/2026-12-29-dsh-04.zh.md). Downloads below still point to the published release.
+
 > **0.13.2** targets DSH `>=0.3.0-rc.1 <0.4.0-0`, including later 0.3.x prereleases. Tested on Windows desktop and Web with DSH 0.3.0-rc.2. [Release notes](docs/releases/0.13.2/release-notes.md) · [Verification](docs/releases/0.13.2/review.zh.md)
 >
 > For DSH `>=0.2.2-rc.3 <0.2.3-0`, use [Fatfish Notes 0.13.1](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.1).

@@ -32,19 +32,24 @@ test('published host peer requirements correspond to contracts consumed by the p
   assert.deepEqual(unused, [], 'An unused host peer can reject an otherwise compatible installation')
 })
 
-test('DSH host requirements admit the 0.3.x line from rc.1 and exclude even prereleases of 0.4.0', async () => {
+test('DSH host requirements admit 0.x from 0.3.0-rc.1 and exclude 1.x including prereleases', async () => {
   const { evaluatePluginCompatibility } = await import('@deepseek-ai/dsh-app-boot')
   const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
   const peers = Object.entries(manifest.peerDependencies).filter(([name]) => name.startsWith('@deepseek-ai/dsh-'))
-  assert.ok(peers.length > 0)
+  assert.equal(peers.length, 17)
+  const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8')).packages['']
+  assert.deepEqual(lock.peerDependencies, manifest.peerDependencies)
+  assert.deepEqual(lock.engines, manifest.engines)
+  assert.equal(lock.version, manifest.version)
+  assert.equal(manifest.peerDependencies['@deepseek-ai/cordis'], '~4.2.0 || ~4.3.0')
   for (const [name, range] of peers) assert.equal(range, manifest.engines.dsh, name)
   const { engines, ...peersOnly } = manifest
-  assert.equal(engines.dsh, '>=0.3.0-rc.1 <0.4.0-0')
+  assert.equal(engines.dsh, '>=0.3.0-rc.1 <1.0.0-0')
   for (const candidate of [manifest, peersOnly]) {
-    for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.9', '0.3.0', '0.3.1-alpha.1', '0.3.1-rc.1', '0.3.1', '0.3.99']) {
+    for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.9', '0.3.0', '0.3.1-alpha.1', '0.3.1-rc.1', '0.3.1', '0.3.99', '0.4.0-0', '0.4.0-alpha.1', '0.4.0-rc.1', '0.4.0', '0.5.0-beta.1', '0.99.99']) {
       assert.equal(evaluatePluginCompatibility(candidate, {}, version), undefined, version)
     }
-    for (const version of ['0.2.2-rc.5', '0.3.0-alpha.1', '0.4.0-0', '0.4.0-alpha.1', '0.4.0-rc.1', '0.4.0', '1.0.0']) {
+    for (const version of ['0.2.2-rc.5', '0.3.0-alpha.1', '0.3.0-rc.0', '1.0.0-0', '1.0.0-alpha.1', '1.0.0-rc.1', '1.0.0', '1.0.1', '2.0.0']) {
       assert.ok(evaluatePluginCompatibility(candidate, {}, version), version)
     }
   }

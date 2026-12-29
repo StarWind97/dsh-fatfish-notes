@@ -4,12 +4,13 @@ import { canonical, fail } from '../notes/validation.js'
 
 /** Shared bounded, gap-checked frozen log reader. Capture and AI scheduling
  * project the same events differently; neither may weaken pagination safety. */
-export async function readNoteHistory(controller: Pick<SessionController, 'page'>, sessionId: string, throughSeq: number, signal: AbortSignal): Promise<SessionWireEvent[]> {
+export async function readNoteHistory(controller: Pick<SessionController, 'events'>, sessionId: string, throughSeq: number, signal: AbortSignal): Promise<SessionWireEvent[]> {
   const events = new Map<number, SessionWireEvent>(); let beforeSeq: number | undefined, bytes = 0
   for (;;) {
     signal.throwIfAborted()
-    const page = await controller.page({ address: { kind: 'session', sessionId: sessionId as SessionId }, throughSeq, ...(beforeSeq === undefined ? {} : { beforeSeq }), maxMessages: 40 }, signal)
+    const page = await controller.events({ address: { kind: 'session', sessionId: sessionId as SessionId }, throughSeq, ...(beforeSeq === undefined ? {} : { beforeSeq }), maxMessages: 40 }, signal)
     signal.throwIfAborted()
+    if (page.cursor !== throughSeq) fail('capture_protocol')
     let earliest = beforeSeq ?? throughSeq + 1
     for (const record of page.records) {
       if (record.type !== 'event') fail('capture_protocol')

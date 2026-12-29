@@ -15,7 +15,7 @@ import type { ImageMediaType } from '../contracts/media.js'
 import { NotebookError } from '../domain/errors.js'
 import {translator,type T} from '../domain/localization.js'
 
-export type NoteConversationController = Pick<SessionController, 'follow' | 'page' | 'attachment'>
+export type NoteConversationController = Pick<SessionController, 'follow' | 'events' | 'attachment'>
 // Known events with no effect on archived human text. Unknown required events
 // must remain a completeness warning; a plugin may own a human-visible mutation.
 const nonTranscript = new Set(`agent-preset/selected agent/inbox/spliced approval/asked approval/decided approval/policy assistant/attempt command/done command/run compaction/end compaction/prune compaction/start compaction/summary deliverables/presented developer/message feedback/message-delete feedback/message-put feedback/record goal/change hook/invoked hook/result image/offload job/registered job/settled llm/retry llm/retry-started model/selection permission/preset plan/mode request/context request/header sandbox/mode schedule/change session-log-deepseek/delivery-accepted session/end-seed session/title session/title-llm-request step/end step/start subagent/catalog subagent/descriptor subagent/model-selection-policy system/message team/member team/message/delivered team/message/queued team/task todo/write tool-workflow/agent-end tool-workflow/agent-start tool-workflow/run-end tool-workflow/run-start tool/call tool/ptc-dispatch tool/ptc-dispatch-start tool/result turn/end turn/start web/deepseek-search-llm-request working-directory/change workspace/changes`.split(' '))
@@ -100,7 +100,7 @@ export class NoteConversation {
   constructor(private readonly provider: () => NoteConversationController | undefined,services:ConversationFileServices={}) {this.files=new ConversationFiles(services)}
   private controller(): NoteConversationController {
     const value = this.provider()
-    if (!value?.follow || !value.page) throw new NotebookError('conversation_unavailable', '宿主未提供完整会话读取服务', 503)
+    if (typeof value?.follow !== 'function' || typeof value.events !== 'function') throw new NotebookError('conversation_unavailable', '宿主未提供完整会话读取服务', 503)
     return value
   }
   async open(sessionId: string, signal: AbortSignal): Promise<CaptureCut> {
@@ -120,14 +120,16 @@ export class NoteConversation {
   }
   async read(sessionId: string, cut: Pick<CaptureCut,'throughSeq'>, signal: AbortSignal,t?:T): Promise<CaptureRead> {
     const result=await this.readTranscript(sessionId, cut, signal,t)
-    for(const material of result.materials??[]){const ref=result.materialReferences?.get(material.id);if(ref)await this.files.describe(sessionId,material,ref,signal)}
+    await this.files.describe(sessionId, result, signal)
     return result
   }
   material(sessionId:string,material:CaptureMaterial,reference:MaterialReference,signal:AbortSignal,progress?:(bytes:number)=>void){return this.files.read(sessionId,material,reference,signal,progress)}
   async attachment(sessionId: string, attachmentId: string, mediaType: string, signal: AbortSignal, reference?: ImageAttachmentRef): Promise<{ bytes: Buffer; mediaType: ImageMediaType }> {
     signal.throwIfAborted()
     if (!reference || reference.attachmentId !== attachmentId || reference.mediaType !== mediaType || reference.bytes > NOTE_LIMITS.image) fail('capture_attachment')
-    const result = await this.controller().attachment({ sessionId: sessionId as SessionId, attachment: reference })
+    const controller = this.controller()
+    if (typeof controller.attachment !== 'function') fail('capture_attachment')
+    const result = await controller.attachment({ sessionId: sessionId as SessionId, attachment: reference })
     signal.throwIfAborted()
     if (result.attachment.attachmentId !== attachmentId || result.attachment.mediaType !== mediaType || !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(mediaType)) fail('capture_attachment')
     const bytes = Buffer.from(result.data, 'base64')

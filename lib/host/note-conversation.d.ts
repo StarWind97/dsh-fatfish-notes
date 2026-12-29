@@ -6,7 +6,7 @@ import type { CaptureCut } from '../contracts/notes.js';
 import type { CaptureRead } from '../notes/capture.js';
 import type { ImageMediaType } from '../contracts/media.js';
 import { type T } from '../domain/localization.js';
-export type NoteConversationController = Pick<SessionController, 'follow' | 'page' | 'attachment'>;
+export type NoteConversationController = Pick<SessionController, 'follow' | 'events' | 'attachment'>;
 /** Archive append-origin text, rather than the model-compaction replacement. */
 export declare function projectTranscript(events: readonly SessionWireEvent[], t?: T): CaptureRead;
 export declare class NoteConversation {

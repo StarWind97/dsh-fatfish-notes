@@ -41,7 +41,7 @@ export class NoteModelBridge implements NoteModel {
   constructor(private readonly provider: () => NoteConversationController | undefined, private readonly repository: NoteRepository, private readonly services: NoteModelServices = {}) {}
   async inspect() { return { active: [] as string[], ended: [] as string[] } }
   private async selection(sessionId: string, signal: AbortSignal) {
-    const controller=this.provider(); if (!controller?.follow) fail('ai_unavailable')
+    const controller=this.provider(); if (typeof controller?.follow !== 'function') fail('ai_unavailable')
     const stop=new AbortController(),iterator=controller.follow({address:{kind:'session',sessionId:sessionId as SessionId},maxMessages:1},AbortSignal.any([signal,stop.signal]))[Symbol.asyncIterator]()
     try {
       const first=await iterator.next();if(first.done||first.value.type!=='snapshot'||first.value.header.id!==sessionId)fail('ai_session')
@@ -57,7 +57,7 @@ export class NoteModelBridge implements NoteModel {
     }finally{stop.abort();await iterator.return?.()}
   }
   async dispatch(job: Pick<NoteJob,'sessionId'>, stage: NoteStage, prompt: string, signal: AbortSignal,t:T=translator('zh')) {
-    const llm=this.services.llm?.();if(!llm)fail('ai_unavailable','后台模型服务不可用')
+    const llm=this.services.llm?.();if(typeof llm?.prepareCall !== 'function')fail('ai_unavailable','后台模型服务不可用')
     const selected=await this.selection(job.sessionId,signal),images:ContentBlock[]=[]
     if(stage.assetIds.length){
       const store=this.services.attachments?.();if(!store)fail('ai_image_budget')
@@ -72,6 +72,7 @@ export class NoteModelBridge implements NoteModel {
     // One bounded correction for malformed/overlong metadata; network failures do not replay.
     for(let attempt=0;attempt<2;attempt++){
       const prepared=await llm.prepareCall({...selected,maxTokens:1600},signal)
+      if(typeof prepared?.stream !== 'function')fail('ai_unavailable')
       const message:RequestUserInput={role:'user',content:[{type:'text',text:prompt+(attempt?'\n上次格式未通过校验。仅输出 JSON；摘要必须单段且不超过200个字符，禁止逐条复述。':'')},...images]}
       let output='',finished=false
       for await(const chunk of prepared.stream({...prepared.config,messages:[message],tools:[],purpose:'fatfish-notes-metadata',signal})){

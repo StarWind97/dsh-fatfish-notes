@@ -62,9 +62,48 @@ test('E chunk upload enforces owner, exact offsets, complete length and cancella
   const other=await transfers.request({action:'begin',noteId,draft:true,name:'cancel.bin',size:20});await transfers.request({action:'cancel',noteId,uploadId:'uploadId'in other?other.uploadId:''});assert.deepEqual(await readdir(join(dir,'transfers')),[])
   const task=transfers.task({action:'begin'});assert.throws(()=>transfers.task({action:'begin'}),{code:'notebook_busy'});transfers.task({action:'end',taskId:task.taskId});assert.equal(transfers.active,false)
 })
+test('0.4 delivered files use the host session scope once per preview and renew it on read', async () => {
+  const rootDir = tmpdir(), signal = new AbortController().signal
+  const scope = {sessionId:'s', roots:[{host:{kind:'local'}, rootDir}]}
+  let granted: unknown = scope, lookups = 0, stats = 0, reads = 0
+  const target = join(rootDir, 'file.txt')
+  const service = {
+    async scopeOf(id: string, active: AbortSignal) {
+      assert.equal(id,'s'); assert.equal(active,signal); lookups++
+      return granted
+    },
+    async stat(actual: unknown, location: unknown) {
+      stats++
+      assert.equal(actual,scope); assert.deepEqual(location,{path:target})
+      return {version:'v1',bytes:4}
+    },
+    async readBytes(actual: unknown, location: unknown, options: unknown, active: AbortSignal) {
+      reads++
+      assert.equal(actual,scope); assert.deepEqual(location,{path:target})
+      assert.deepEqual(options,{range:{offset:0,length:4}}); assert.equal(active,signal)
+      return {version:'v1',offset:0,data:Buffer.from('test')}
+    },
+  }
+  const files = new ConversationFiles({workspaceFiles:()=>service as never})
+  const material = {id:'a',seq:1,kind:'file' as const,origin:'delivery' as const,name:'file.txt',bytes:null,available:true}
+  const ref = {kind:'delivery' as const,path:'file.txt'}
+  const transcript = {materials:[material,{...material,id:'b'}],materialReferences:new Map([['a',ref],['b',{...ref,path:target}]])}
+  await files.describe('s',transcript,signal)
+  assert.equal(lookups,1); assert.equal(stats,2); assert.equal(material.available,true)
+  assert.equal((await files.read('s',material,ref,signal)).toString(),'test')
+  assert.equal(lookups,2); assert.equal(stats,3); assert.equal(reads,1)
+  for (granted of [undefined,{...scope,sessionId:'other'},{...scope,roots:[]},
+    {...scope,roots:[{host:{kind:'exec-host'},rootDir}]},{...scope,roots:[...scope.roots,...scope.roots]}]) {
+    await assert.rejects(files.read('s',material,ref,signal),{code:'capture_file_missing'})
+  }
+  await files.describe('s',transcript,signal)
+  assert.equal(material.available,false); assert.equal(stats,3); assert.equal(reads,1)
+  await assert.rejects(files.describe('s',transcript,AbortSignal.abort()),{name:'AbortError'})
+})
+
 test('E delivery reads are bounded and fail on changed versions',async()=>{
   const data=Buffer.alloc(5*1024*1024,7),ranges:number[]=[];let changed=false
-  const service={stat:async()=>({version:'v1',bytes:data.length}),readBytes:async(_scope:unknown,_path:string,options:{range:{offset:number;length:number}})=>{ranges.push(options.range.length);return {version:changed?'v2':'v1',offset:options.range.offset,data:data.subarray(options.range.offset,options.range.offset+options.range.length)}}}
+  const service={scopeOf:async()=>({sessionId:'session',workspaceRoot:tmpdir()}),stat:async()=>({version:'v1',bytes:data.length}),readBytes:async(_scope:unknown,_path:string,options:{range:{offset:number;length:number}})=>{ranges.push(options.range.length);return {version:changed?'v2':'v1',offset:options.range.offset,data:data.subarray(options.range.offset,options.range.offset+options.range.length)}}}
   const files=new ConversationFiles({workspaceFiles:()=>service as never}),material={id:'d',seq:1,turn:1,kind:'file' as const,origin:'delivery' as const,name:'file.pdf',bytes:data.length,available:true},ref={kind:'delivery' as const,path:'D:/isolated/file.pdf',version:'v1'},signal=new AbortController().signal
   assert.deepEqual(await files.read('session',material,ref,signal),data);assert.equal(ranges.length,3);assert.ok(ranges.every(n=>n<=2*1024*1024))
   changed=true;await assert.rejects(files.read('session',material,ref,signal),{code:'capture_file_changed'})

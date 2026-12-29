@@ -118,7 +118,7 @@ test('host access-check failure denies safely without exposing internal errors',
 
 test('missing or malformed host admission cannot authorize a request', async () => {
   const app = new Proxy({} as NotebookApplication, { get() { assert.fail('Missing peer reached application') } })
-  for (const broken of [{}, {admit:()=>undefined}, {admit:()=>({peer:null})}, {admit:()=>({rejection:200})}]) {
+  for (const broken of [{}, {admit:()=>undefined}, {admit:()=>({peer:null})}, {admit:()=>({peer:true})}, {admit:()=>({peer:[]})}, {admit:()=>({rejection:200})}]) {
     const s = await serverFor(app, broken as unknown as HostRouteServices['connection'])
     try {
       const r = await fetch(s.origin + '/dsh-fatfish-notes/notes')

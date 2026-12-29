@@ -11,6 +11,20 @@ import { NoteCaptureService } from '../src/notes/capture.js'
 import { NoteRepository } from '../src/notes/repository.js'
 
 
+test('capture requires the public events reader and only needs attachment support when reading an image', async () => {
+  const {controller} = fixture(), signal = new AbortController().signal
+  const missing = new NoteConversation(() => ({...controller, events: undefined} as never))
+  await assert.rejects(missing.open(request.sessionId, signal), {code:'conversation_unavailable'})
+  const textOnly = new NoteConversation(() => ({...controller, attachment: undefined} as never))
+  const cut = await textOnly.open(request.sessionId, signal)
+  assert.equal((await textOnly.read(request.sessionId, cut, signal)).messages.length,112)
+  await assert.rejects(textOnly.attachment(request.sessionId, 'image', 'image/png', signal,
+    {attachmentId:'image', mediaType:'image/png', bytes:1} as never), {code:'capture_attachment'})
+  const original = controller.events
+  controller.events = async (input, active) => ({...await original(input, active), cursor:cut.throughSeq+1})
+  await assert.rejects(textOnly.read(request.sessionId, cut, signal), {code:'capture_protocol'})
+})
+
 test('M3 freezes opening cursor, walks 3+ overlapping pages and preserves all 112 visible texts',async()=>{
   const f=fixture(),adapter=new NoteConversation(()=>f.controller),cut=await adapter.open(request.sessionId,new AbortController().signal)
   f.events.push({...f.events[111]!,seq:112,data:{message:{id:'later',content:[{type:'text',text:'LATER'}]}}})
@@ -34,13 +48,13 @@ test('M3 request identity survives receipt loss/restart and freezes selection ar
 test('M3 cancellation during paging resumes the frozen cut after restart, excluding later messages',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'notes-cancel-'))
   try {
-    const f=fixture(),page=f.controller.page,abort=new AbortController()
-    f.controller.page=async(input,signal)=>{const result=await page(input,signal);if(input.beforeSeq!==undefined)abort.abort();return result}
+    const f=fixture(),page=f.controller.events,abort=new AbortController()
+    f.controller.events=async(input,signal)=>{const result=await page(input,signal);if(input.beforeSeq!==undefined)abort.abort();return result}
     const repo=new NoteRepository(dir)
     await assert.rejects(new NoteCaptureService(repo,new NoteConversation(()=>f.controller)).capture(request,abort.signal),{name:'AbortError'})
     assert.equal((await repo.list()).items.length,0)
     f.events.push({...f.events[111]!,seq:112,data:{message:{id:'new',content:[{type:'text',text:'new tail'}]}}})
-    f.controller.page=page
+    f.controller.events=page
     const result=await new NoteCaptureService(new NoteRepository(dir),new NoteConversation(()=>f.controller)).capture(request)
     assert.equal(result.messageCount,112);assert.equal(f.follows,1);assert.equal(result.note.current.body.includes('new tail'),false)
   } finally { await rm(dir,{recursive:true,force:true}) }
@@ -48,8 +62,8 @@ test('M3 cancellation during paging resumes the frozen cut after restart, exclud
 
 test('M3 no-progress, missing-page, inconsistent overlap and beyond-cut responses never claim completeness',async()=>{
   for(const kind of ['stalled','gap','changed','future']) {
-    const f=fixture(),page=f.controller.page,adapter=new NoteConversation(()=>f.controller),signal=new AbortController().signal,cut=await adapter.open(request.sessionId,signal)
-    f.controller.page=async(input,active)=>{
+    const f=fixture(),page=f.controller.events,adapter=new NoteConversation(()=>f.controller),signal=new AbortController().signal,cut=await adapter.open(request.sessionId,signal)
+    f.controller.events=async(input,active)=>{
       const result=await page(input,active)
       if(kind==='stalled')return {records:[],hasMore:true,cursor:input.throughSeq??-1}
       if(kind==='gap')return {...result,hasMore:false}

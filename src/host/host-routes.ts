@@ -24,6 +24,7 @@ function reject(res: ServerResponse, status: 401 | 403 | 503): void {
 
 export function injectHostRoutes(ctx: Context, app: NotebookApplication): void {
   // Cordis checks the caller's injections when admit() reads the nested authentication service.
+  // Cordis 4.3 normalizes the 4.2 spelling to connection:authentication.
   ctx.inject(['webServer', 'connection', 'connection.authentication'], injected => registerHostRoutes(injected, app))
 }
 
@@ -38,7 +39,7 @@ export function registerHostRoutes(services: HostRouteServices, app: NotebookApp
         reject(res, status === 401 || status === 403 ? status : 503)
         return
       }
-      if (!admission.peer) { reject(res, 503); return }
+      if (!admission.peer || typeof admission.peer !== 'object' || Array.isArray(admission.peer)) { reject(res, 503); return }
     } catch { reject(res, 503); return }
     // Keep the plugin's stricter loopback, origin, body and editing checks too.
     await delegate(req, res)

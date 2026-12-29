@@ -19,7 +19,9 @@ export function useNoteReference({controller,inputActions,useInput,sessionId,vis
   React.useEffect(()=>()=>active.current?.abort(),[])
   React.useEffect(()=>{active.current?.abort();setTargets(null);setNotice('')},[sessionId,scope])
   React.useEffect(()=>{if(!visible||!available){close();setNotice('')}},[visible,available])
-  const enabled=!!available&&!!inputActions&&!!input&&input.phase==='plain'&&!busy&&!loading
+  const canInsert = typeof inputActions?.captureInsertion === 'function'
+    && typeof inputActions.insertText === 'function' && typeof inputActions.persistDraft === 'function'
+  const enabled=!!available&&canInsert&&!!input&&input.phase==='plain'&&!busy&&!loading
   async function open(rows:ReferenceTarget[]){
     if(!enabled||!rows.length)return
     active.current?.abort();const abort=new AbortController();active.current=abort
