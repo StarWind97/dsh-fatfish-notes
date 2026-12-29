@@ -2,7 +2,9 @@
 
 [实施规划](../../plans/2026-12-29-release-0133.zh.md) · [双语发布说明](release-notes.md) · [发布流程](../../release-sop.zh.md)
 
-2026-12-29，阶段一。本地分支 `codex/release-0133`，基线 `567cc40df03959512f02e59c1fde85c7ba2b3bed`，冻结提交 `573f549ae0cbeca7269f3bf2b22ce7ef889dd3f7`。待独立复核 / 待阶段二发布确认。上一公开版为 [0.13.2](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.2)。未合回、未推送、未打标签、未创建发布草稿或正式版、未更改市场。说明中的 0.13.3 指定下载地址须在正式发布后验证。
+[已正式发布，查看独立复核、下载与市场记录](#发布与市场)
+
+2026-12-29，阶段一快照。本地分支 `codex/release-0133`，基线 `567cc40df03959512f02e59c1fde85c7ba2b3bed`，冻结提交 `573f549ae0cbeca7269f3bf2b22ce7ef889dd3f7`。待独立复核 / 待阶段二发布确认。上一公开版为 [0.13.2](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.2)。未合回、未推送、未打标签、未创建发布草稿或正式版、未更改市场。说明中的 0.13.3 指定下载地址须在正式发布后验证。
 
 ## 冻结包
 
@@ -77,7 +79,7 @@
 - Web 两语首轮通过。桌面首轮英文列表在字体探测时报告找不到已渲染的拉丁文字，截图中正文内联代码可见。首轮整体标记为未通过。只修改外部测量脚本，等待可见且含目标文字的元素后，桌面两语列表、字体和撤销均通过。断言浏览器实际渲染自定义 Cascadia Code 且字形数大于 0，四组阅读态均为 11 个字形。各组未捕获页面异常为 0，该计数只覆盖页面未捕获异常。详见 extended-web/receipt.json、extended-desktop/receipt.json、extended-desktop/en-list-failure.png、list-repeat-desktop/receipt.json。已确认临时笔记清理，语言恢复为简体中文。
 - 两端双语外观均验证 3 套布局、6 种配色、明暗主题、代码显示与字体、帮助页反馈链接。切换语言后复查设置和提示。未提交反馈。见 appearance-web/receipt.json 和 appearance-desktop/receipt.json，均记录恢复 zh-CN 和 light。
 - 全量 npm test 共 472 项全部通过，失败、取消、跳过均为 0，耗时约 1302 秒。包括读取失败恢复、外部变动、协作窗口的写入校验、通知异常与回退、编辑锁、仓库身份与完整性。见 full.log。
-- 单独执行 npm run test:sidebar，第一次在 40 秒内未取得启动入口，未走到界面，原因未确定。原脚本与同包再跑通过，Web 1360×920，侧栏 611×882、343×822、343×582，范围内结果 31 条。见 sidebar.log、sidebar-retry.log 和发布工作树 output/playwright/search-sidebar/run-2k0Vsu。
+- 单独执行 npm run test:sidebar，第一次在 40 秒内未取得启动入口，未走到界面，原因未确定。原脚本与同包再跑通过，Web 1360×920，侧栏 611×882、343×822、343×582，范围内结果 31 条。见 sidebar.log、sidebar-retry.log 和主目录 output/playwright/release-0133/search-sidebar/run-2k0Vsu。
 
 - 额外在主应用的独立页按 1280×860、720×770 各测一次两种语言的快捷切换。桌面与 Web 共八组均核对 Alt+K 打开、无结果、Esc 关闭、重开清空并获焦、回车选中后正文结束加载。错误计数均为 0，语言恢复为 zh-CN。见 separate.cjs 和 separate-{web,desktop}.json。
 - 隔离 Web 的真实宿主载入合成会话，解析相对和绝对文件路径。两份预览均与原始 5541 字节一致。在源文件追加一个字节后，使用原标识请求预览得到 404。仅验证预览与失效保护。合成会话和对应测试文件已移至证据目录。见 delivery4.cjs 和 delivery4.log。
@@ -133,8 +135,28 @@ Windows DSH 0.4.0-rc.1 Web，指定私库首批返回 60 条，还有下一页�
 
 - 本包实测覆盖上文的工程、兼容判断、四份实装、升级和双语手册、桌面与 Web、双窗口、转存、导出、在线私库和性能。最终复核 13 份文档中的 304 个本地引用（含 80 个锚点）及 5 对截图，未见路径或锚点错误。归档与冻结提交的 283 个文件、四份实装及当前打包清单均无差异。自动验收进程已退出。见 links-final.log、verify-final.log 及 git-verify-final.log。
 - 沿用早期候选的 DSH 接口调查、通知与轮询的对照试验、重复读取次数及后台首开慢例调查。前次后台加载曾出现单次慢例，交替复测未稳定复现。本包未对后台首开做专门压力测试，未实施完整队列改造。无新增或受影响的公开图片需要重拍或双尺度复核，未重拍全部历史图。
-- 未验证其他操作系统和未发布的 DSH 版本、真实付费模型请求、日常账号的市场自动升级。当前 Latest 仍是 0.13.2。公开下载和市场更新只能在发布后验收。建议保留本包，独立复核通过且用户明确确认后再按阶段二推进。若复核时发现宿主或主分支变化，先评估差异再决定是否重新验收。
+- 未验证其他操作系统和未发布的 DSH 版本、真实付费模型请求、日常账号的市场自动升级。阶段一结束时 Latest 仍是 0.13.2。公开下载和市场更新只能在发布后验收。建议保留本包，独立复核通过且用户明确确认后再按阶段二推进。若复核时发现宿主或主分支变化，先评估差异再决定是否重新验收。
 - 本地入口为主目录 [Open-Fatfish-Notes.cmd](../../../scripts/Open-Fatfish-Notes.cmd)，绝对路径 `D:\DSH-Workspace\dsh-github-notebook\scripts\Open-Fatfish-Notes.cmd`，对应项目隔离资料 `.dsh-home\pure-001\release12-desktop`，安装 0.13.3。日常资料未变。需要撤回本次候选时保留原资料并在隔离环境恢复 RC5。退回 0.13.2 须同时具备匹配的 0.3.x 宿主与升级前备份。
+
+## 发布与市场
+
+2026-12-29 16:01:22（北京时间）[肥鱼笔记 0.13.3](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.3) 已正式公开并设为 GitHub Latest。标签 `v0.13.3` 对应提交 `5dd5b8faad5f2a28cdf1daf6ae3493c1b8d1c92a`，与冻结提交之间只更新了三份开发文档。下文时间为北京时间。
+
+### 发布前独立复核
+
+对照 v0.13.2 至发布提交的 12 个提交，分别核查项目规范与批准需求。再次查询官方 GitHub、Windows stable 和 nightly（均 100%）、npm latest 和 next，仍为 DSH 0.4.0-rc.1。内置兼容判断的 7 个边界与阶段一相符。复跑鉴权、宿主版本、转存、模型建议、通知、文件校验等 7 个测试文件，58 项全部通过。重新核对 4 处实装和 283 个 Git 对象，并从原始记录交叉检查双语、打断与恢复、私库修订、附件、回收和性能统计。保留阶段一全量 472 项的结果。
+
+- **规范复核**提出两处边界。插件信任宿主返回的 peer 对象，单独传入空对象的测试桩不完整。核查本机 0.4.0-rc.1 的官方实现和最低版开发依赖，两者在返回前均先访问 peer.signal.aborted。空对象在该路径抛错，插件拒绝授权。正常的 401、403 与鉴权服务异常均有覆盖。建议改进测试桩并持续核查后续宿主的授权契约。
+- **需求复核**未发现阻断发布的偏差。两路复核都指出，通知正常但随后正文读取失败时，当前变更序号已被消费，同序号心跳不会自动重试正文。0.13.2 已有这个行为。可重新打开该笔记恢复，后续宜增加失败重试测试。这与已验证的通知中断后自动回退不同。
+- 两项均未发现本次新增的发布阻断问题。沿用冻结包，不扩大方案 C。
+
+### 公开下载与页面
+
+- 草稿和正式版仅含 `dsh-fatfish-notes.tgz` 与 `dsh-fatfish-notes.tgz.sha256`，GitHub 附件摘要、长度及双语正文均与本机一致。从[版本下载](https://github.com/StarWind97/dsh-fatfish-notes/releases/download/v0.13.3/dsh-fatfish-notes.tgz)和[Latest](https://github.com/StarWind97/dsh-fatfish-notes/releases/latest/download/dsh-fatfish-notes.tgz)分别匿名下载包与校验文件。两套均逐字节相同，包为 18,314,115 字节、283 个文件、0.13.3，SHA-256 为 `de7f43ea6ac4eef05e3d229021cca6f06029a86b153631abc9cffd10384b74ac`，校验文件 89 字节。
+- 主分支中英文 README 均已显示 0.13.3、对应兼容范围及验收链接，各 5 张截图加载成功。16:03 访问[中文详情](https://awesome-dsh-plugin.com/zh/p/StarWind97/dsh-fatfish-notes/)和[英文详情](https://awesome-dsh-plugin.com/p/StarWind97/dsh-fatfish-notes/)，均返回 200，分别加载 5 张对应语种图片。两语共 6 个图解入口逐项点击后均返回 200，标题和 4 个章节锚点核对通过。
+- [上游条目](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/StarWind97__dsh-fatfish-notes.yml)分类、描述、图标、安装入口均沿用，仓库截图清单未变。兼容声明由插件清单提供。未提市场 PR。[市场目录](https://awesome-dsh-plugin.com/plugins.json)未锁定版本，安装命令指向上述已核验的 Latest。未实测日常 DSH 自动升级。
+- 两语市场正文仍显示 0.13.3-rc.3 和旧正式版 0.13.2，验收链接仍为 0.13.2。[上次重建](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/actions/runs/52434922331)于 15:19:57 结束，早于本次发布。[上游计划](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/.github/workflows/build-site.yml)每天 UTC 02:23 触发，实际完成时间由上游决定。待重建后补验。
+- 阶段二本地证据在主目录 `dist/release-0.13.3/publication/`，含 independent.log、candidate.log、recheck.log、published.json、public-verified.json、pages-*.json、market-guides-chrome.json、market-catalog.json 及 upstream.log。
 
 ## 附录 · 冻结归档的成员差异
 
