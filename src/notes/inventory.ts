@@ -5,6 +5,17 @@ import {createHash} from 'node:crypto'
 import {fail} from './validation.js'
 import {NOTE_LIMITS} from './types.js'
 
+export const inspectionBatchSize = 4
+
+/** Inspect one bounded batch. Drain the group before propagating the first error. */
+export async function inspectBatch<T>(paths: string[], inspect: (path:string) => Promise<T>): Promise<T[]> {
+  const results = await Promise.allSettled(paths.map(inspect))
+  return results.map(result => {
+    if (result.status === 'rejected') throw result.reason
+    return result.value
+  })
+}
+
 export interface FileInventorySnapshot {
   paths:string[];bytes:number;fingerprint:string;stamps:Map<string,string>;directories:Map<string,string>
 }
@@ -58,8 +69,23 @@ export class FileInventory {
     for(const key of [...current.stamps.keys()])if(key===path||key.startsWith(path+'/')){current.bytes-=Number(JSON.parse(current.stamps.get(key)!)[3]);current.stamps.delete(key);this.revision++}
     for(const key of [...current.directories.keys()])if(key===path||key.startsWith(path+'/')){current.directories.delete(key);this.revision++}
   }
-  private async refresh(path:string,forceDirectory=false):Promise<void>{
-    const current=this.current!,stat=await this.inspect(path)
+  private async refreshPaths(paths: string[]) {
+    // Only overlap independent checks for known files. Apply mutations in the
+    // original order and finish directory walks before inspecting their children.
+    for (let i = 0; i < paths.length;) {
+      const batch: string[] = []
+      while (i < paths.length && batch.length < inspectionBatchSize && this.current!.stamps.has(paths[i]!))
+        batch.push(paths[i++]!)
+      if (!batch.length) {
+        await this.refresh(paths[i++]!)
+        continue
+      }
+      const stats = await inspectBatch(batch, path => this.inspect(path))
+      for (const [j,path] of batch.entries()) await this.refresh(path, false, stats[j])
+    }
+  }
+  private async refresh(path:string,forceDirectory=false,checked?:BigIntStats|null):Promise<void>{
+    const current=this.current!,stat=checked===undefined?await this.inspect(path):checked
     if(!stat){this.remove(path);return}
     if(path.split('/').length>(stat.isDirectory()?8:9))fail('note_path')
     const stamp=inventoryStamp(path,stat)
@@ -109,7 +135,7 @@ export class FileInventory {
     // Control metadata and requested dependencies still work when an individual notification is lost.
     const paths=new Set(['','manifest.json','deleted','notebooks',...verify,...this.dirty]);this.dirty.clear()
     try{
-      for(const path of paths)await this.refresh(path)
+      await this.refreshPaths([...paths])
       // Events delivered while checking are kept for the next call as well as checked now.
       for(const path of [...this.dirty])await this.refresh(path)
       if(this.current.stamps.size+this.current.directories.size-1>NOTE_LIMITS.revisions*3)fail('note_limit')

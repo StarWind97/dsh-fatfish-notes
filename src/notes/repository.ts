@@ -21,9 +21,10 @@ import { NoteFiles, missing, safePath, utf8 } from './files.js'
 import { checkReferences, sourceAttachments, sourceBytes, validateAsset, mediaTypeFor } from './assets.js'
 import { searchNotes } from './search.js'
 import { activeNotebook, defaultNotebook, DEFAULT_NOTEBOOK_ID, DEFAULT_NOTEBOOK_TIME, DEFAULT_NOTEBOOK_TITLE, sameNamedNotebook, NOTEBOOK_NAME_TAKEN } from './notebooks.js'
-import { deletionIds, deletionData, readDeletion, moduleVersion } from './deletion.js'
+import { deletionIds, deletionData, moduleVersion } from './deletion.js'
 import { attachment } from './validation.js'
 import { ATTACHMENT_LIMIT, SINGLE_TRANSFER_LIMIT, type NoteAttachment, type NoteSelection, type NoteManageRequest, type NoteHistoryItem, type NoteCatalog } from '../contracts/notes.js'
+import {RecordChecks} from './record-checks.js'
 import { DraftFiles, type LocalDraft } from './drafts.js'
 import type { NoteDraftRequest, NoteDraftResult } from '../contracts/notes.js'
 import {syncResource,resourceBatches,missingSyncResources,type SyncResource} from './sync-resources.js'
@@ -53,6 +54,7 @@ export class NoteRepository {
   onChange(listener: () => void): () => void { this.changeListeners.add(listener); return () => { this.changeListeners.delete(listener) } }
   private readonly now: () => number
   private validated: { fingerprint: string; state: State } | undefined
+  private readonly records = new RecordChecks()
   private readonly checkedRows = new Map<string,{row:NoteRevision|NotebookRevision; stamps:Map<string,string>}>()
   private readonly sourceSessions=new Map<string,string>()
   private writeEpoch = 0
@@ -66,12 +68,13 @@ export class NoteRepository {
   useDirectory(directory: string): void {
     this.files.inventory.close()
     this.validated = undefined
+    this.records.clear()
     this.checkedRows.clear()
     this.sourceSessions.clear()
     this.backlinkIndex=new BacklinkIndex();this.backlinkFingerprint=undefined
     this.files = new NoteFiles(resolve(directory, 'notes'), this.files.beforeWrite)
   }
-  close():void{this.files.inventory.close()}
+  close():void{this.records.clear();this.files.inventory.close()}
   private run<T>(work: () => Promise<T>, signal?: AbortSignal): Promise<T> {
     const result = (queues.get(this.files.root) ?? Promise.resolve()).then(() => { signal?.throwIfAborted(); return work() })
     const tail = result.catch(() => { this.validated = undefined }); queues.set(this.files.root, tail)
@@ -136,12 +139,7 @@ export class NoteRepository {
     const state: State = { version: 1, revisions: [], notebooks: [], issues: [], blocked: new Set(), detachedRevisions: [], detachedNotebooks: [], acknowledgedPaths: [] }
     const paths = listing.paths
     for(const path of this.checkedRows.keys())if(!listing.stamps.has(path))this.checkedRows.delete(path)
-    state.deleted = []
-    for (const path of paths.filter(p => p.startsWith('deleted/'))) {
-      const noteId = readDeletion(JSON.parse(utf8(await this.files.read(path, 1024))) as unknown)
-      if (path !== `deleted/${noteId}.json`) fail('note_path')
-      state.deleted.push(noteId)
-    }
+    state.deleted = await this.records.owners(this.files, paths.filter(p => p.startsWith('deleted/')))
     // Future module formats must never be silently reinitialized.
     if (paths.includes('manifest.json')) {
       let manifest: unknown
@@ -779,22 +777,26 @@ export class NoteRepository {
         if (bytes) { const source = object(JSON.parse(utf8(bytes)) as unknown); sourceAttachments(source).forEach(a=>target.add(`attachments/${a.id}.bin`)); if (source.assets) Object.values(object(source.assets)).forEach(a => target.add(`assets/${assetId(a)}`)) }
       }
     }
+    const records = paths.filter(path => /^(jobs|captures)\//.test(path))
+    const owners = await this.records.owners(this.files, records, deleted)
+    const matches = new Map<string, string>()
+    for (const [index, path] of records.entries()) if (deleted.has(owners[index]!)) matches.set(path, owners[index]!)
     const removedRevisions:NoteRevision[]=[]
     for (const path of paths) {
       if (path.startsWith('revisions/') && deleted.has(path.split('/')[1]!)) {
         const row = validateNoteRevision(JSON.parse(utf8(await this.files.read(path))) as unknown)
         removedRevisions.push(row);remove.push(path)
       } else if (path.startsWith('documents/') && deleted.has(path.slice(10, -3))) remove.push(path)
-      else if (/^(jobs|captures)\//.test(path)) {
-        const value = object(JSON.parse(utf8(await this.files.read(path))) as unknown)
-        const data=value.data&&typeof value.data==='object'?object(value.data):value
-        if (deleted.has(String(data.noteId))) remove.push(path)
-      }
+      else if (matches.has(path)) remove.push(path)
     }
     if(!remove.length)return
     const active=syncRetentions.get(this.files.root)
     // Only real cleanup work needs deferral. Old tombstones alone must not invalidate warm state.
     if(active?.leases.size){active.deferred=true;return}
+    // Reopen the tombstones authorizing real cleanup, including interrupted purges.
+    const targets = new Set(remove.map(path => matches.get(path) ??
+      (path.startsWith('documents/') ? path.slice(10, -3) : path.split('/')[1]!)))
+    await this.records.owners(this.files, [...targets].map(id => 'deleted/' + id + '.json'), deleted)
     for(const row of removedRevisions)await dependencies(row,candidates)
     for (const row of state.revisions) await dependencies(row, retained)
     for(const row of await this.drafts.list())if(row.state==='editing'){row.files.forEach(p=>retained.add(p));row.request?.content.assetIds.forEach(a=>retained.add('assets/'+a));row.request?.content.attachments?.forEach(a=>retained.add('attachments/'+a.id+'.bin'))}

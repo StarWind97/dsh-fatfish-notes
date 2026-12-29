@@ -1,4 +1,7 @@
 import { type BigIntStats } from 'node:fs';
+export declare const inspectionBatchSize = 4;
+/** Inspect one bounded batch. Drain the group before propagating the first error. */
+export declare function inspectBatch<T>(paths: string[], inspect: (path: string) => Promise<T>): Promise<T[]>;
 export interface FileInventorySnapshot {
     paths: string[];
     bytes: number;
@@ -36,6 +39,7 @@ export declare class FileInventory {
     private start;
     private inspect;
     private remove;
+    private refreshPaths;
     private refresh;
     snapshot(verify?: string[], force?: boolean): Promise<FileInventorySnapshot>;
     private inspectSnapshot;
