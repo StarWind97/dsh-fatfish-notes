@@ -2,6 +2,8 @@
 
 ## 当前状态
 
+- 2026-12-29 [双窗口刷新方案 B](plans/2026-12-29-refresh-b.zh.md)实施中，未发布。
+
 - 2026-12-29 **0.13.3-rc.3 已完成隔离验收，未发布。** 声明 DSH `>=0.3.0-rc.1 <1.0.0-0`，实测 0.4.0-rc.1 Windows 桌面及 Web。459 项回归通过。正式发布前建议复查双窗口刷新耗时。[方案 C 与实测记录](plans/2026-12-29-dsh-04.zh.md)
 
 - 2026-12-14 **0.13.2 已正式发布并设为 GitHub Latest。** 发布提交 `d7a241452e9c64c0bb6906ca647ec8e5c33e79c9`，标签 `v0.13.2`。声明 `>=0.3.0-rc.1 <0.4.0-0`，从 RC1 起覆盖 0.3.x 后续预发布及正式版。实测为 DSH 0.3.0-rc.2 Windows 桌面和 Web。指定版本与 Latest 均已匿名下载并校验。市场安装命令沿用 Latest，两语详情正文待重建。[发布与市场记录](releases/0.13.2/review.zh.md#发布与市场) · [发布页](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.2)
