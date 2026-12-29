@@ -1,12 +1,12 @@
 # Fatfish Notes detailed reference
 
-[Illustrated guide](user-guide.en.md) · [简体中文](user-guide-reference.zh.md) · Applies to **0.13.2** ([Release notes](releases/0.13.2/release-notes.md))
+[Illustrated guide](user-guide.en.md) · [简体中文](user-guide-reference.zh.md) · Applies to **0.13.3** ([Release notes](releases/0.13.3/release-notes.md))
 
 ## Installation, upgrade and removal
 
-Use 0.13.2 with DSH `>=0.3.0-rc.1 <0.4.0-0`. For DSH `>=0.2.2-rc.3 <0.2.3-0`, use [0.13.1](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.1). [Installation and upgrade instructions](../README.en.md#installation-and-upgrade).
+This build was tested with DSH 0.4.0-rc.1. Future versions still need verification. Use 0.13.3 with DSH `>=0.3.0-rc.1 <1.0.0-0`. For DSH `>=0.2.2-rc.3 <0.2.3-0`, use [0.13.1](https://github.com/StarWind97/dsh-fatfish-notes/releases/tag/v0.13.1). [Installation and upgrade instructions](../README.en.md#installation-and-upgrade).
 
-Sync if possible, then close DSH and separate note windows before upgrading. Back up the local note folder and `DSH_HOME/fatfish-notes`. Open 0.13.2 in the same DSH profile to continue using your existing library; retired layouts and palettes in shared preferences, local cache and pending queues migrate automatically, and existing edited handbooks stay intact. A downgrade requires a compatible host and a pre-upgrade backup.
+Sync if possible, then close DSH and separate note windows before upgrading. Back up the local note folder and `DSH_HOME/fatfish-notes`. Open 0.13.3 in the same DSH profile to continue using your existing library; retired layouts and palettes in shared preferences, local cache and pending queues migrate automatically, and existing edited handbooks stay intact. A downgrade requires a compatible host and a pre-upgrade backup.
 
 To remove the plugin, remove it from the profile where you installed it. Keep a backup of your library and the private repository if you want to use the notes again.
 
@@ -33,6 +33,8 @@ The materials panel shows supplemental files and notes that link here. Pin the p
 ## Columns and separate windows
 
 A wide main view shows the notebook list, note list and reading pane. In a narrow view, the notebook picker moves to the top of the list. Drag dividers to change their widths and double-click a divider to reset it.
+
+When the two windows show the same note, a local save notifies the other window to refresh the text first. Periodic checks cover interrupted notifications. You can see the update without starting a cloud sync.
 
 The separate-window button reuses an existing Fatfish Notes window when available. On Windows it uses installed Chrome or Edge, and DSH must stay open. If Windows keeps another window in the foreground, choose Fatfish Notes from the taskbar.
 
