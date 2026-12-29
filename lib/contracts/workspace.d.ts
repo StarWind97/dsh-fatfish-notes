@@ -44,6 +44,16 @@ export interface WorkspaceApiContract {
         };
         response: WorkspaceState;
     };
+    '/workspace/wait': {
+        request: {
+            repositoryId: number;
+            changeSeq: number;
+        };
+        response: {
+            ok: true;
+            changeSeq: number;
+        };
+    };
     '/workspace/state': {
         request: {
             noteId?: string;

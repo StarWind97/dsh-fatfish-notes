@@ -13,6 +13,7 @@ export class NotesWorkspace implements EditAccess {
   private registration:Promise<void>|undefined
   private chain:Promise<unknown>=Promise.resolve()
   private timer:ReturnType<typeof setInterval>|undefined
+  private watching:AbortController | undefined
   private polling=false
   private handling=false
   private stopped=false
@@ -45,10 +46,10 @@ export class NotesWorkspace implements EditAccess {
   bind(controller:NotesController){this.controller=controller}
   start(){
     if(this.surface!=='conversation')setWindowHeaders(this.headers)
-    void this.ready().catch(()=>{})
+    void this.ready().then(()=>this.watch()).catch(()=>{})
     this.timer=setInterval(()=>void this.poll(),2000)
   }
-  dispose(){this.stopped=true;clearInterval(this.timer);if(this.surface!=='conversation')setWindowHeaders(()=>({}));this.listeners.clear()}
+  dispose(){this.stopped=true;this.watching?.abort();clearInterval(this.timer);if(this.surface!=='conversation')setWindowHeaders(()=>({}));this.listeners.clear()}
   private serial<T>(work:()=>Promise<T>):Promise<T>{const result=this.chain.then(work,work);this.chain=result.catch(()=>{});return result}
   private accept(server:WorkspaceState){
     const prior=this.state.server
@@ -85,6 +86,46 @@ export class NotesWorkspace implements EditAccess {
       }
     }
   }
+  // Keep the long request outside serial(): it must never block a heartbeat or lease handoff.
+  private watch() {
+    const server = this.state.server
+    if (this.surface === 'conversation' || this.stopped || this.state.restart ||
+        !this.state.connected || !server || server.repositoryId === null || this.watching) return
+    const repositoryId = server.repositoryId
+    const controller = new AbortController()
+    this.watching = controller
+    const listen = async () => {
+      let cursor = this.seenSequence
+      while (!controller.signal.aborted && this.state.connected && !this.state.restart) {
+        const started = Date.now()
+        const {changeSeq} = await this.call('/workspace/wait',
+          {repositoryId, changeSeq:cursor}, controller.signal)
+        if (controller.signal.aborted || this.state.restart || !this.state.connected) return
+        // Renew a normal long wait immediately. Back off if a duplicate window displaced us.
+        if (changeSeq <= cursor) {
+          if (Date.now() - started < 1000) return
+          continue
+        }
+        cursor = changeSeq
+        const s = this.controller?.getSnapshot()
+        if (s && !this.state.server?.owned && !s.editing && !s.dirty && !s.composing &&
+            !s.operation && !s.saving && !s.loadingNote && !this.controller?.importing) {
+          await this.refreshChanged(cursor)
+        }
+      }
+    }
+    void listen().catch(() => {
+      // Optional acceleration only. A failed wait must not invalidate the editor's lease.
+    }).finally(() => { if (this.watching === controller) this.watching = undefined })
+  }
+
+  private async refreshChanged(sequence: number) {
+    const c = this.controller
+    if (!c || this.stopped || sequence <= this.seenSequence || c.getSnapshot().loadingList) return
+    // Claim the sequence synchronously so a concurrent heartbeat cannot refresh it twice.
+    this.seenSequence = sequence
+    await c.refresh(true, true)
+  }
   async poll(){
     if(this.stopped||this.polling||(!this.visible&&!this.state.server?.owned))return
     this.polling=true
@@ -98,7 +139,8 @@ export class NotesWorkspace implements EditAccess {
       if(c?.getSnapshot().editing&&!this.writable(c.getSnapshot().noteId!)){
         c.pauseInput(true);this.emit({message:'windowLeaseLost'})
       }
-      if(s.changeSeq!==this.seenSequence&&c&&!c.getSnapshot().loadingList){this.seenSequence=s.changeSeq;await c.refresh(true,true)}
+      this.watch()
+      await this.refreshChanged(s.changeSeq)
       const h=s.handoff
       if(h?.incoming&&c&&!this.handling&&!c.getSnapshot().composing&&!c.importing){
         this.handling=true;this.emit({busy:true});c.pauseInput(true)

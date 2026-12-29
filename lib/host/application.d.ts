@@ -5,6 +5,7 @@ import type { NoteModelServices } from './note-model.js';
 import type { PersonalState } from '../contracts/personal.js';
 import { EditCoordinator } from './edit-coordinator.js';
 import { WorkspaceBooks } from './workspace-books.js';
+import { WorkspaceChanges } from './workspace-changes.js';
 import { SharedAppearance } from './appearance.js';
 import type { WorkspaceRegistry } from '@deepseek-ai/dsh-workspace';
 export interface ApplicationOptions extends NoteModelServices {
@@ -20,6 +21,7 @@ export declare class NotebookApplication {
     readonly backup: PrivateWorkspaceSync;
     readonly workspace: EditCoordinator;
     readonly workspaceBooks: WorkspaceBooks;
+    readonly changes: WorkspaceChanges;
     readonly appearance: SharedAppearance;
     requireWindowIdentity: boolean;
     openWindow: ((noteId?: string) => Promise<{

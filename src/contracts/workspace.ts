@@ -10,6 +10,7 @@ export interface WorkspaceState {
 }
 export interface WorkspaceApiContract {
   '/workspace/register':{request:{windowId:string;surface:WindowSurface};response:WorkspaceState}
+  '/workspace/wait':{request:{repositoryId:number;changeSeq:number};response:{ok:true;changeSeq:number}}
   '/workspace/state':{request:{noteId?:string;theme?:WindowTheme};response:WorkspaceState}
   '/workspace/action':{request:{action:'acquire'|'release'|'handoff'|'cancel'|'ack';noteId?:string;requestId?:string};response:WorkspaceState}
   '/workspace/open':{request:{noteId?:string};response:{ok:true;focused:boolean;reused:boolean}}

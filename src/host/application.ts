@@ -10,6 +10,7 @@ import { EditCoordinator,windowRequest } from './edit-coordinator.js'
 import { id,object,text } from '../notes/validation.js'
 import type { WindowTheme } from '../contracts/workspace.js'
 import {WorkspaceBooks} from './workspace-books.js'
+import {WorkspaceChanges} from './workspace-changes.js'
 import {SharedAppearance} from './appearance.js'
 import type {WorkspaceRegistry} from '@deepseek-ai/dsh-workspace'
 export interface ApplicationOptions extends NoteModelServices {
@@ -24,6 +25,7 @@ export class NotebookApplication {
   readonly backup: PrivateWorkspaceSync
   readonly workspace:EditCoordinator
   readonly workspaceBooks:WorkspaceBooks
+  readonly changes:WorkspaceChanges
   readonly appearance:SharedAppearance
   requireWindowIdentity=false
   openWindow:((noteId?:string)=>Promise<{ok:true;focused:boolean;reused:boolean}>)|undefined
@@ -32,6 +34,7 @@ export class NotebookApplication {
     this.notes=new NotesApplication(options.dir,options.conversation??(()=>undefined),()=>this.backup.changingLocation?'busy':this.backup.ready,options)
     this.backup=new PrivateWorkspaceSync({dir:options.dir,notes:this.notes.repository,drainNotes:()=>this.notes.drain(),initialNotes:initialHandbook,gateway:options.personal?.gateway??new GitHubCli(),...options.personal})
     this.workspace=new EditCoordinator(()=>this.backup.state().binding?.repositoryId??null,()=>this.notes.repository.generation)
+    this.changes=new WorkspaceChanges(this.notes.repository,this.workspace,()=>this.backup.state().binding?.repositoryId??null)
     this.workspaceBooks=new WorkspaceBooks(options.dir,this.notes.repository,()=>this.backup.state().binding?.repositoryId??null)
     this.appearance=new SharedAppearance(options.dir)
     this.notes.repository.editGuard=(ids,required)=>this.workspace.check(ids,windowRequest.getStore(),required)
@@ -90,7 +93,7 @@ export class NotebookApplication {
     if(!this.options.pickFolder)throw new NotebookError('notebook_picker_unavailable','当前宿主无法打开目录选择窗口',409)
     return {ok:true as const,folder:await this.options.pickFolder(signal)}
   }
-  async close() { await this.appearance.close();await this.closeWindowService?.();await Promise.all([this.notes.close(),this.backup.close()]) }
+  async close() { this.changes.close();await this.appearance.close();await this.closeWindowService?.();await Promise.all([this.notes.close(),this.backup.close()]) }
 }
 export async function createApplication(options:ApplicationOptions) {
   const app=new NotebookApplication(options)
